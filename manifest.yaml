@@ -1,0 +1,42 @@
+manifestVersion: 1
+name: "@mimor/openbao"
+version: "2026.12.28.8"
+license: MPL-2.0
+repository: https://github.com/mimor/swamp-openbao
+description: |
+  A full client of OpenBao. A vault backend serves the secrets of a key-value
+  store to swamp with an AppRole login, read-only unless told otherwise. The
+  behaviors have one method for every operation in OpenBao's API documentation:
+  the system, login methods, identity, and the key-value, PKI, transit, SSH,
+  database, LDAP, Kubernetes, RabbitMQ, TOTP and cubbyhole engines. What an
+  answer holds of secrets goes to a swamp vault.
+
+behaviors:
+  - system.ts
+  - auth.ts
+  - identity.ts
+  - kv.ts
+  - pki.ts
+  - transit.ts
+  - ssh.ts
+  - database.ts
+  - ldap.ts
+  - kubernetes.ts
+  - rabbitmq.ts
+  - totp.ts
+  - cubbyhole.ts
+
+vaults:
+  - openbao/mod.ts
+
+additionalFiles:
+  - README.md
+  - LICENSE
+  - docs/methods.md
+
+labels:
+  - openbao
+  - vault
+  - secrets
+  - pki
+  - security
