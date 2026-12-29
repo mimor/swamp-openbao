@@ -1,0 +1,102 @@
+{
+  "extension": "@mimor/openbao",
+  "version": "2026.12.29.1",
+  "reviewedAt": "2026-12-29T02:14:02Z",
+  "dimensions": [
+    {
+      "id": "credentials-secrets",
+      "verdict": "pass",
+      "note": "token, secret and extra are sensitive, the secrets of an answer go to a sensitive record of their own, and errors, warnings and logs are searched for them, header tokens in the form they are sent too. options holds no secret field: the generator stops when one lands there. The fields accepted for credentials-sensitive-field hold names of files, environment variables, policies and formats, and one public PGP key."
+    },
+    {
+      "id": "logging-quality",
+      "verdict": "pass",
+      "note": "One info line per run with structured placeholders, a warning for each warning of the server with secrets taken out. No entry line."
+    },
+    {
+      "id": "error-handling",
+      "verdict": "issue",
+      "note": "Low, open: a field that belongs in options but is given in extra is refused with a message that does not name options. Nothing wrong is sent. Otherwise: a refusal carries the status and the reason of OpenBao; nothing is stored then. An error after a write that broke off says that it may have been done."
+    },
+    {
+      "id": "testing-completeness",
+      "verdict": "pass",
+      "note": "798 tests against a stand-in. Each type has a _test.ts that runs every one of its methods; what holds across types is in operations_test.ts. Refusals, broken and partly failed answers are covered in _lib. 703 of the 707 methods also ran against a real OpenBao 2.7.4, see docs/proving.md."
+    },
+    {
+      "id": "idempotency-resilience",
+      "verdict": "issue",
+      "note": "Low, open: identity/entities writeEntityAlias, repeated for an alias that exists with neither id nor custom_metadata, empties its metadata. OpenBao does so; the description does not say it yet. Otherwise the methods are the operations of OpenBao and answer as it does, and descriptions say, where known, which writes replace everything."
+    },
+    {
+      "id": "api-contracts",
+      "verdict": "pass",
+      "note": "Answers are parsed before use; big integers are kept as text. Arguments were compared with the OpenAPI document and the source of 2.7.4. No retry on 429 or 503: the run fails with the status. Lists of OpenBao that take after and limit offer them."
+    },
+    {
+      "id": "resource-management",
+      "verdict": "pass",
+      "note": "Bodies are read or cancelled, the upload file is closed on every path. Leases and accounts made by a method belong to OpenBao, whose lease methods withdraw them."
+    },
+    {
+      "id": "published-surface-hygiene",
+      "verdict": "pass",
+      "note": "Searched for private addresses, host names, keys and e-mail addresses, by three reviewers and once more before the push: examples only."
+    },
+    {
+      "id": "schema-strictness",
+      "verdict": "pass",
+      "note": "Arguments are z.object without passthrough, options is strict, and extra takes fields of plugins. The two records are loose on purpose, since each operation has an answer of its own."
+    },
+    {
+      "id": "lifetime-gc",
+      "verdict": "pass",
+      "note": "Records are kept without end, 10 versions, files 5."
+    },
+    {
+      "id": "crud-completeness",
+      "verdict": "na",
+      "note": "One method per documented operation, not a lifecycle around a resource."
+    },
+    {
+      "id": "preflight-checks",
+      "verdict": "pass",
+      "note": "What cannot be undone refuses before it sends anything, until confirm repeats its target. No checks with labels."
+    },
+    {
+      "id": "instance-names",
+      "verdict": "pass",
+      "note": "The name holds the method and the arguments in the path, with a digest where two could be the same. Tested."
+    },
+    {
+      "id": "data-access",
+      "verdict": "na",
+      "note": "No method reads back stored data."
+    },
+    {
+      "id": "version-upgrades",
+      "verdict": "na",
+      "note": "First version."
+    },
+    {
+      "id": "vault-get-throws",
+      "verdict": "pass",
+      "note": "A key that is not there throws with the code secret_not_found; a sealed or refusing server is another error."
+    },
+    {
+      "id": "vault-put-idempotent",
+      "verdict": "pass",
+      "note": "With writable set, put replaces the value and keeps the other fields; without it, it refuses. It fails when somebody else wrote at the same moment."
+    },
+    {
+      "id": "vault-list-keys-only",
+      "verdict": "pass",
+      "note": "list gives the names under the path and nothing else."
+    },
+    {
+      "id": "vault-getname",
+      "verdict": "pass",
+      "note": "Returns the name it was given."
+    }
+  ]
+}
