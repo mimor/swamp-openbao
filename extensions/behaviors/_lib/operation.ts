@@ -36,6 +36,8 @@ export interface Operation {
   query?: string[];
   /** Arguments that go in the body. */
   body?: string[];
+  /** The argument that holds the less common ones of these. */
+  grouped?: string;
   /** The argument that is the whole body. */
   whole?: string;
   /** The argument that names a file to send as the body. */
@@ -94,6 +96,7 @@ export const ConnectionArgs = z.object({
   token: z.string().meta({ sensitive: true }).optional().describe(
     "A token. Wire it with a vault expression. By default tokenFile, then the BAO_TOKEN environment variable.",
   ),
+  // swamp-quality-ignore credentials-sensitive-field: the path of a file
   tokenFile: z.string().optional().describe(
     "A file that holds the token, such as the sink of an OpenBao Agent.",
   ),
@@ -119,9 +122,11 @@ export const ConnectionArgs = z.object({
     secret: z.string().meta({ sensitive: true }).optional().describe(
       "The secret id, password or JWT. Wire it with a vault expression.",
     ),
+    // swamp-quality-ignore credentials-sensitive-field: the path of a file
     secretFile: z.string().optional().describe(
       "A file that holds the secret, in place of secret.",
     ),
+    // swamp-quality-ignore credentials-sensitive-field: the name of a variable
     secretEnv: z.string().optional().describe(
       "An environment variable that holds the secret, in place of secret.",
     ),
@@ -449,9 +454,10 @@ const reason = (error: unknown) =>
 /** The method that runs this operation. */
 export function run(op: Operation, fetcher?: Fetch) {
   return async (
-    args: Fields,
+    { ...args }: Fields,
     context: Context,
   ): Promise<{ dataHandles: Handle[] }> => {
+    if (op.grouped) Object.assign(args, args[op.grouped]);
     const asked: [string, string][] = [];
     const inPath: string[] = [];
     const given = op.path.replace(
@@ -521,7 +527,9 @@ export function run(op: Operation, fetcher?: Fetch) {
       }
       return value;
     };
-    const hidden = [...texts(pick(op.hidden)), ...texts(args.extra)];
+    // As given and as sent: a header takes it without the line end.
+    const hidden = [...texts(pick(op.hidden)), ...texts(args.extra)]
+      .flatMap((one) => [one, one.trim()]).filter((one) => one !== "");
     const name = (args.record as string | undefined) ??
       await recordName(op, asked);
     const operation = `${op.verb} /${path}`;

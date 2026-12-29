@@ -18,7 +18,7 @@ import {
 /** Behavior definition of `@mimor/openbao/kv`. */
 export const behavior = {
   type: "@mimor/openbao/kv",
-  version: "2026.12.28.8",
+  version: "2026.12.29.1",
   globalArguments: ConnectionArgs,
   resources,
   files,

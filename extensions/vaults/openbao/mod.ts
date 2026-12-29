@@ -28,9 +28,11 @@ const ConfigSchema = z.object({
     "Where the AppRole login is mounted.",
   ),
   roleId: z.string().min(1).describe("The role id of the AppRole."),
+  // swamp-quality-ignore credentials-sensitive-field: the path of a file
   secretIdFile: z.string().min(1).optional().describe(
     "A file that holds the secret id. Read at every login.",
   ),
+  // swamp-quality-ignore credentials-sensitive-field: the name of a variable
   secretIdEnv: z.string().min(1).optional().describe(
     "The name of an environment variable that holds the secret id.",
   ),

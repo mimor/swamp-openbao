@@ -1,6 +1,6 @@
 manifestVersion: 1
 name: "@mimor/openbao"
-version: "2026.12.28.8"
+version: "2026.12.29.1"
 license: MPL-2.0
 repository: https://github.com/mimor/swamp-openbao
 description: |
@@ -12,11 +12,32 @@ description: |
   answer holds of secrets goes to a swamp vault.
 
 behaviors:
-  - system.ts
-  - auth.ts
-  - identity.ts
+  - system_cluster.ts
+  - system_keys.ts
+  - system_external_keys.ts
+  - system_mounts.ts
+  - system_access.ts
+  - system_leases.ts
+  - system_workflows.ts
+  - system_settings.ts
+  - system_diagnosis.ts
+  - auth_token.ts
+  - auth_approle.ts
+  - auth_cert.ts
+  - auth_jwt.ts
+  - auth_kerberos.ts
+  - auth_kubernetes.ts
+  - auth_ldap.ts
+  - auth_radius.ts
+  - auth_userpass.ts
+  - identity_entities.ts
+  - identity_mfa.ts
+  - identity_oidc.ts
   - kv.ts
-  - pki.ts
+  - pki_issuers.ts
+  - pki_roles.ts
+  - pki_certificates.ts
+  - pki_revocation.ts
   - transit.ts
   - ssh.ts
   - database.ts
