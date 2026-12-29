@@ -1,7 +1,7 @@
 # Proving
 
 What ran against a real OpenBao before `@mimor/openbao` was first published. The
-runs used version 2026.12.28.8 of the extension, content hash `9fe08f3baa55…`,
+runs used version 2026.12.29.1 of the extension, content hash `ac8da9b16c5f…`,
 and OpenBao 2.7.4 in throwaway containers. Every secret in them was made up, and
 every container was removed after its run. No server that anyone uses was
 touched.
@@ -14,8 +14,11 @@ Of the 707 methods, 703 did their work against a real server. The other four are
 operations that are documented, but that OpenBao 2.7.4 refused or does not have.
 They are under [Not run](#not-run).
 
-An earlier round of the same runs, on version 2026.12.28.5, was judged not
-proven. What it showed is under [Found](#found), and is mended.
+Version 2026.12.28.8 went through the same runs with the same result and was
+judged proven. It had 13 types; this version has the same operations in 34, with
+the less common fields of some methods in `options`. An earlier round, on
+version 2026.12.28.5, was judged not proven. What it showed is under
+[Found](#found), and is mended.
 
 ## The bar
 
@@ -30,25 +33,46 @@ proven. What it showed is under [Found](#found), and is mended.
 
 A method counts when at least one call of it succeeded.
 
-| Type         | Methods | Succeeded |
-| ------------ | ------- | --------- |
-| `system`     | 228     | 227       |
-| `auth`       | 129     | 128       |
-| `pki`        | 108     | 107       |
-| `identity`   | 97      | 97        |
-| `transit`    | 31      | 31        |
-| `ssh`        | 26      | 25        |
-| `kv`         | 23      | 23        |
-| `ldap`       | 22      | 22        |
-| `database`   | 17      | 17        |
-| `kubernetes` | 9       | 9         |
-| `rabbitmq`   | 7       | 7         |
-| `totp`       | 6       | 6         |
-| `cubbyhole`  | 4       | 4         |
+| Type                   | Methods | Succeeded |
+| ---------------------- | ------- | --------- |
+| `system/cluster`       | 22      | 21        |
+| `system/keys`          | 48      | 48        |
+| `system/external-keys` | 16      | 16        |
+| `system/mounts`        | 26      | 26        |
+| `system/access`        | 36      | 36        |
+| `system/leases`        | 13      | 13        |
+| `system/workflows`     | 8       | 8         |
+| `system/settings`      | 31      | 31        |
+| `system/diagnosis`     | 28      | 28        |
+| `auth/token`           | 19      | 19        |
+| `auth/approle`         | 42      | 41        |
+| `auth/cert`            | 10      | 10        |
+| `auth/jwt`             | 16      | 16        |
+| `auth/kerberos`        | 9       | 9         |
+| `auth/kubernetes`      | 8       | 8         |
+| `auth/ldap`            | 11      | 11        |
+| `auth/radius`          | 7       | 7         |
+| `auth/userpass`        | 7       | 7         |
+| `identity/entities`    | 38      | 38        |
+| `identity/mfa`         | 23      | 23        |
+| `identity/oidc`        | 36      | 36        |
+| `kv`                   | 23      | 23        |
+| `pki/issuers`          | 30      | 30        |
+| `pki/roles`            | 27      | 27        |
+| `pki/certificates`     | 29      | 29        |
+| `pki/revocation`       | 22      | 21        |
+| `transit`              | 31      | 31        |
+| `ssh`                  | 26      | 25        |
+| `database`             | 17      | 17        |
+| `ldap`                 | 22      | 22        |
+| `kubernetes`           | 9       | 9         |
+| `rabbitmq`             | 7       | 7         |
+| `totp`                 | 6       | 6         |
+| `cubbyhole`            | 4       | 4         |
 
 ## Runs
 
-All on 2026-12-28, in UTC. Except for the runs under
+All on 2026-12-29, in UTC. Except for the runs under
 [Through swamp](#through-swamp), a script called the methods directly, with the
 same arguments and checks.
 
@@ -94,14 +118,19 @@ same arguments and checks.
 | Transit                                                  | a key made elsewhere was imported, and what it encrypted was decrypted again                     |
 | SSH                                                      | `ssh-keygen` reads the signed certificate                                                        |
 
+### Fields in `options`
+
+Each of the 16 methods that have the argument `options` was run with some fields
+in it. Those were read back afterwards, from the server or from the certificate
+or request it made, and were the same. A field that does not exist is refused
+before anything is sent.
+
 ### Records against the server's own answers
 
 106 reading methods were compared with a plain HTTP request to the same path.
 Fields that change between two calls, such as times and counters, were left out.
-105 stored every other field and value. The 106th is the OpenAPI document that
-the server makes of itself: OpenBao names some operations in it differently from
-one request to the next. Paths that had nothing to show, or whose answer is no
-JSON, were not compared.
+All stored every other field and value. Paths that had nothing to show, or whose
+answer is no JSON, were not compared.
 
 ### Through swamp
 
@@ -114,6 +143,7 @@ The extension was loaded into an empty swamp repository.
 | Vault backend: wrong secret id                                 | refused with the server's reason; no fallback               |
 | A behavior that takes a value from the vault backend           | the right value arrived in OpenBao                          |
 | `readData`, then another behavior that uses the password       | the right value arrived; the record holds a vault reference |
+| `options` on `pki/roles` `writeRoles`                          | the field is set on the server; a misspelled one is refused |
 | `deleteMounts` without `confirm`                               | refused; the mount is still there                           |
 | Search the repository's files for the secrets and the token    | none found                                                  |
 
@@ -122,7 +152,8 @@ An expression with `data.latest` works in a behavior's definition. Given with
 
 ## Found
 
-The first round showed these, and the last one that they are mended:
+The first round showed these. All are mended but the one on entity aliases,
+which turned up in the last:
 
 - The poll of an OIDC login got 405: OpenBao wants a POST, against its own
   documentation.
@@ -133,15 +164,18 @@ The first round showed these, and the last one that they are mended:
   LDAP library, only took text with commas, not a list.
 - An empty field of a secret answer was left out of the record.
 - A transit batch of which some items failed was stored without a warning.
+- Repeating `identity/entities` `writeEntityAlias` for an alias that exists,
+  with neither `id` nor `custom_metadata`, empties that alias's metadata.
+  OpenBao does that; the method's description does not say so yet.
 
 ## Not run
 
-- `auth.writeApproleRoleBindSecretId`: OpenBao refuses every write to a path
-  that ends in a slash. `writeApproleRole` sets the same field.
-- `system.storageRaftBootstrap` reached the server and was refused, both on a
-  server that had raft already and on one just moved to it.
-- `pki.listCertsRevocationQueue` and `ssh.patchIssuer`. They are documented, but
-  OpenBao 2.7.4 answers that it does not have them.
+- `auth/approle` `writeRoleBindSecretId`: OpenBao refuses every write to a path
+  that ends in a slash. `writeRole` sets the same field.
+- `system/cluster` `storageRaftBootstrap` was refused by a server that had raft
+  already. In an earlier round one just moved to raft refused too.
+- `pki/revocation` `listCertsRevocationQueue` and `ssh` `patchIssuer`. They are
+  documented, but OpenBao 2.7.4 answers that it does not have them.
 - A login with Duo, Okta or PingID as second factor, which needs an account with
   those firms. Only their configuration was written, read and removed.
 - External keys on real hardware.

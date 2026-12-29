@@ -142,6 +142,19 @@ Deno.test("a token for a header is one line, or nothing is sent", async () => {
   }
 });
 
+Deno.test("a token given with a line end is hidden as it was sent", async () => {
+  const op = { ...read, verb: "POST", bearer: "own", hidden: ["own"] };
+  const { fetcher } = fakeBao(({ headers }) =>
+    refuse(400, "bad token " + headers.get("Authorization"))
+  );
+  const error = await assertRejects(
+    () => run(op, fetcher)({ name: "x", own: "made-up\n" }, setup().context),
+    Error,
+    "[hidden]",
+  );
+  assert(!error.message.includes("made-up"), error.message);
+});
+
 Deno.test("what is refused before it is sent does not show a secret", async () => {
   const op = { ...read, verb: "POST", body: ["own"], hidden: ["own"] };
   await assertRejects(

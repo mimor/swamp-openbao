@@ -18,7 +18,7 @@ import {
 /** Behavior definition of `@mimor/openbao/ldap`. */
 export const behavior = {
   type: "@mimor/openbao/ldap",
-  version: "2026.12.28.8",
+  version: "2026.12.29.1",
   globalArguments: ConnectionArgs,
   resources,
   files,
@@ -39,6 +39,7 @@ export const behavior = {
         url: z.string().optional().describe(
           "The LDAP server to connect to. Examples: ldaps://ldap.myorg.com, ldaps://ldap.myorg.com:636. This can also be a comma-delineated list of URLs, e.g. ldaps://ldap.myorg.com, ldaps://ldap.myorg.com:636, in which case the servers will be tried in-order if there are errors during the connection process..",
         ),
+        // swamp-quality-ignore credentials-sensitive-field: the name of a policy
         password_policy: z.string().optional().describe(
           "The name of the password policy to use to generate passwords. Note that this accepts the name of the policy, not the policy itself.",
         ),
@@ -244,7 +245,8 @@ export const behavior = {
       }),
     },
     deleteStaticRole: {
-      description: "Static roles: DELETE /ldap/static-role/:role_name.",
+      description:
+        "Static roles: DELETE /ldap/static-role/:role_name. Only OpenBao knows the password of its account, and this deletes it: read it first if you still need it.",
       kind: "action" as const,
       arguments: z.object({
         mount: z.string().default("ldap").describe(

@@ -3,474 +3,564 @@
 Every operation in OpenBao's API documentation and the method that runs it. Made
 by tools/generate.ts.
 
-## system
+## system/cluster
 
-| Method                                   | Operation                                                                          |
-| ---------------------------------------- | ---------------------------------------------------------------------------------- |
-| `writeAuditHash`                         | `POST /sys/audit-hash/:path`                                                       |
-| `readAudit`                              | `GET /sys/audit`                                                                   |
-| `writeAudit`                             | `POST /sys/audit/:path`                                                            |
-| `deleteAudit`                            | `DELETE /sys/audit/:path`                                                          |
-| `readAuth`                               | `GET /sys/auth`                                                                    |
-| `writeAuth`                              | `POST /sys/auth/:path`                                                             |
-| `readAuthByPath`                         | `GET /sys/auth/:path`                                                              |
-| `deleteAuth`                             | `DELETE /sys/auth/:path`                                                           |
-| `readAuthTune`                           | `GET /sys/auth/:path/tune`                                                         |
-| `writeAuthTune`                          | `POST /sys/auth/:path/tune`                                                        |
-| `writeCapabilitiesAccessor`              | `POST /sys/capabilities-accessor`                                                  |
-| `writeCapabilitiesSelf`                  | `POST /sys/capabilities-self`                                                      |
-| `writeCapabilities`                      | `POST /sys/capabilities`                                                           |
-| `readConfigAuditingRequestHeaders`       | `GET /sys/config/auditing/request-headers`                                         |
-| `readConfigAuditingRequestHeadersByName` | `GET /sys/config/auditing/request-headers/:name`                                   |
-| `writeConfigAuditingRequestHeaders`      | `POST /sys/config/auditing/request-headers/:name`                                  |
-| `deleteConfigAuditingRequestHeaders`     | `DELETE /sys/config/auditing/request-headers/:name`                                |
-| `readConfigCors`                         | `GET /sys/config/cors`                                                             |
-| `writeConfigCors`                        | `POST /sys/config/cors`                                                            |
-| `deleteConfigCors`                       | `DELETE /sys/config/cors`                                                          |
-| `readConfigStateSanitized`               | `GET /sys/config/state/sanitized`                                                  |
-| `readConfigUiHeaders`                    | `GET /sys/config/ui/headers/:name`                                                 |
-| `writeConfigUiHeaders`                   | `POST /sys/config/ui/headers/:name`                                                |
-| `deleteConfigUiHeaders`                  | `DELETE /sys/config/ui/headers/:name`                                              |
-| `listConfigUiHeaders`                    | `LIST /sys/config/ui/headers`                                                      |
-| `controlGroupAuthorize`                  | `POST /sys/control-group/authorize`                                                |
-| `controlGroupRequest`                    | `POST /sys/control-group/request`                                                  |
-| `decodeToken`                            | `POST /sys/decode-token`                                                           |
-| `listExternalKeysConfigs`                | `LIST /sys/external-keys/configs`                                                  |
-| `writeExternalKeysConfigs`               | `POST /sys/external-keys/configs/:name`                                            |
-| `putExternalKeysConfigs`                 | `PUT /sys/external-keys/configs/:name`                                             |
-| `patchExternalKeysConfigs`               | `PATCH /sys/external-keys/configs/:name`                                           |
-| `readExternalKeysConfigs`                | `GET /sys/external-keys/configs/:name`                                             |
-| `deleteExternalKeysConfigs`              | `DELETE /sys/external-keys/configs/:name`                                          |
-| `listExternalKeysConfigsKeys`            | `LIST /sys/external-keys/configs/:config_name/keys`                                |
-| `writeExternalKeysConfigsKeys`           | `POST /sys/external-keys/configs/:config_name/keys/:key_name`                      |
-| `putExternalKeysConfigsKeys`             | `PUT /sys/external-keys/configs/:config_name/keys/:key_name`                       |
-| `patchExternalKeysConfigsKeys`           | `PATCH /sys/external-keys/configs/:config_name/keys/:key_name`                     |
-| `readExternalKeysConfigsKeys`            | `GET /sys/external-keys/configs/:config_name/keys/:key_name`                       |
-| `deleteExternalKeysConfigsKeys`          | `DELETE /sys/external-keys/configs/:config_name/keys/:key_name`                    |
-| `listExternalKeysConfigsKeysGrants`      | `LIST /sys/external-keys/configs/:config_name/keys/:key_name/grants`               |
-| `writeExternalKeysConfigsKeysGrants`     | `POST /sys/external-keys/configs/:config_name/keys/:key_name/grants/:mount-path`   |
-| `putExternalKeysConfigsKeysGrants`       | `PUT /sys/external-keys/configs/:config_name/keys/:key_name/grants/:mount-path`    |
-| `deleteExternalKeysConfigsKeysGrants`    | `DELETE /sys/external-keys/configs/:config_name/keys/:key_name/grants/:mount-path` |
-| `readGenerateRecoveryTokenAttempt`       | `GET /sys/generate-recovery-token/attempt`                                         |
-| `writeGenerateRecoveryTokenAttempt`      | `POST /sys/generate-recovery-token/attempt`                                        |
-| `deleteGenerateRecoveryTokenAttempt`     | `DELETE /sys/generate-recovery-token/attempt`                                      |
-| `generateRecoveryTokenUpdate`            | `POST /sys/generate-recovery-token/update`                                         |
-| `readGenerateRootTokenAttempt`           | `GET /sys/generate-root-token/attempt`                                             |
-| `writeGenerateRootTokenAttempt`          | `POST /sys/generate-root-token/attempt`                                            |
-| `deleteGenerateRootTokenAttempt`         | `DELETE /sys/generate-root-token/attempt`                                          |
-| `generateRootTokenUpdate`                | `POST /sys/generate-root-token/update`                                             |
-| `readGenerateRootAttempt`                | `GET /sys/generate-root/attempt`                                                   |
-| `writeGenerateRootAttempt`               | `POST /sys/generate-root/attempt`                                                  |
-| `deleteGenerateRootAttempt`              | `DELETE /sys/generate-root/attempt`                                                |
-| `generateRootUpdate`                     | `POST /sys/generate-root/update`                                                   |
-| `readHaStatus`                           | `GET /sys/ha-status`                                                               |
-| `checkHealth`                            | `HEAD /sys/health`                                                                 |
-| `readHealth`                             | `GET /sys/health`                                                                  |
-| `readHostInfo`                           | `GET /sys/host-info`                                                               |
-| `readInFlightReq`                        | `GET /sys/in-flight-req`                                                           |
-| `readInit`                               | `GET /sys/init`                                                                    |
-| `writeInit`                              | `POST /sys/init`                                                                   |
-| `readInternalInspectRequest`             | `GET /sys/internal/inspect/request/root`                                           |
-| `readInternalInspectRouterRoot`          | `GET /sys/internal/inspect/router/root`                                            |
-| `readInternalInspectRouterUuid`          | `GET /sys/internal/inspect/router/uuid`                                            |
-| `readInternalInspectRouterAccessor`      | `GET /sys/internal/inspect/router/accessor`                                        |
-| `readInternalInspectRouterStorage`       | `GET /sys/internal/inspect/router/storage`                                         |
-| `readInternalCountersEntities`           | `GET /sys/internal/counters/entities`                                              |
-| `readInternalCountersTokens`             | `GET /sys/internal/counters/tokens`                                                |
-| `readInternalSpecsOpenapi`               | `GET /sys/internal/specs/openapi`                                                  |
-| `readInternalUiMounts`                   | `GET /sys/internal/ui/mounts`                                                      |
-| `readInternalUiMountsByPath`             | `GET /sys/internal/ui/mounts/:path`                                                |
-| `readInternalUiNamespaces`               | `GET /sys/internal/ui/namespaces`                                                  |
-| `readInternalUiResultantAcl`             | `GET /sys/internal/ui/resultant-acl`                                               |
-| `readKeyStatus`                          | `GET /sys/key-status`                                                              |
-| `readLeader`                             | `GET /sys/leader`                                                                  |
-| `leasesLookup`                           | `POST /sys/leases/lookup`                                                          |
-| `listLeasesLookup`                       | `LIST /sys/leases/lookup/:prefix`                                                  |
-| `leasesRenew`                            | `POST /sys/leases/renew`                                                           |
-| `leasesRevoke`                           | `POST /sys/leases/revoke`                                                          |
-| `leasesRevokeForce`                      | `POST /sys/leases/revoke-force/:prefix`                                            |
-| `leasesRevokePrefix`                     | `POST /sys/leases/revoke-prefix/:prefix`                                           |
-| `leasesTidy`                             | `POST /sys/leases/tidy`                                                            |
-| `readLeasesCount`                        | `GET /sys/leases/count`                                                            |
-| `readLeases`                             | `GET /sys/leases`                                                                  |
-| `writeLoggers`                           | `POST /sys/loggers`                                                                |
-| `writeLoggersByName`                     | `POST /sys/loggers/:name`                                                          |
-| `readLoggers`                            | `GET /sys/loggers`                                                                 |
-| `readLoggersByName`                      | `GET /sys/loggers/:name`                                                           |
-| `deleteLoggers`                          | `DELETE /sys/loggers`                                                              |
-| `deleteLoggersByName`                    | `DELETE /sys/loggers/:name`                                                        |
-| `readMetrics`                            | `GET /sys/metrics`                                                                 |
-| `mfaValidate`                            | `POST /sys/mfa/validate`                                                           |
-| `readMonitor`                            | `GET /sys/monitor`                                                                 |
-| `readMounts`                             | `GET /sys/mounts`                                                                  |
-| `writeMounts`                            | `POST /sys/mounts/:path`                                                           |
-| `deleteMounts`                           | `DELETE /sys/mounts/:path`                                                         |
-| `readMountsByPath`                       | `GET /sys/mounts/:path`                                                            |
-| `readMountsTune`                         | `GET /sys/mounts/:path/tune`                                                       |
-| `writeMountsTune`                        | `POST /sys/mounts/:path/tune`                                                      |
-| `listNamespaces`                         | `LIST /sys/namespaces`                                                             |
-| `writeNamespaces`                        | `POST /sys/namespaces/:path`                                                       |
-| `patchNamespaces`                        | `PATCH /sys/namespaces/:path`                                                      |
-| `deleteNamespaces`                       | `DELETE /sys/namespaces/:path`                                                     |
-| `deleteNamespacesDeleteSealed`           | `DELETE /sys/namespaces/:path/delete-sealed`                                       |
-| `readNamespaces`                         | `GET /sys/namespaces/:path`                                                        |
-| `readNamespacesSealStatus`               | `GET /sys/namespaces/:path/seal-status`                                            |
-| `namespacesUnseal`                       | `PUT /sys/namespaces/:path/unseal`                                                 |
-| `namespacesSeal`                         | `PUT /sys/namespaces/:path/seal`                                                   |
-| `readPluginsCatalog`                     | `GET /sys/plugins/catalog`                                                         |
-| `listPluginsCatalogAuth`                 | `LIST /sys/plugins/catalog/auth`                                                   |
-| `listPluginsCatalogDatabase`             | `LIST /sys/plugins/catalog/database`                                               |
-| `listPluginsCatalogSecret`               | `LIST /sys/plugins/catalog/secret`                                                 |
-| `writePluginsCatalog`                    | `POST /sys/plugins/catalog/:type/:name`                                            |
-| `readPluginsCatalogByTypeName`           | `GET /sys/plugins/catalog/:type/:name`                                             |
-| `deletePluginsCatalog`                   | `DELETE /sys/plugins/catalog/:type/:name`                                          |
-| `writePluginsReloadBackend`              | `POST /sys/plugins/reload/backend`                                                 |
-| `writePoliciesPassword`                  | `POST /sys/policies/password/:name`                                                |
-| `listPoliciesPassword`                   | `LIST /sys/policies/password`                                                      |
-| `listPoliciesPasswordViaGet`             | `GET /sys/policies/password`                                                       |
-| `readPoliciesPassword`                   | `GET /sys/policies/password/:name`                                                 |
-| `deletePoliciesPassword`                 | `DELETE /sys/policies/password/:name`                                              |
-| `readPoliciesPasswordGenerate`           | `GET /sys/policies/password/:name/generate`                                        |
-| `listPoliciesAcl`                        | `LIST /sys/policies/acl`                                                           |
-| `listPoliciesAclByPrefix`                | `LIST /sys/policies/acl/:prefix`                                                   |
-| `listPoliciesDetailedAcl`                | `LIST /sys/policies/detailed/acl`                                                  |
-| `listPoliciesDetailedAclByPrefix`        | `LIST /sys/policies/detailed/acl/:prefix`                                          |
-| `readPoliciesAcl`                        | `GET /sys/policies/acl/:name`                                                      |
-| `writePoliciesAcl`                       | `POST /sys/policies/acl/:name`                                                     |
-| `patchPoliciesAcl`                       | `PATCH /sys/policies/acl/:name`                                                    |
-| `deletePoliciesAcl`                      | `DELETE /sys/policies/acl/:name`                                                   |
-| `readPolicy`                             | `GET /sys/policy`                                                                  |
-| `listPolicy`                             | `LIST /sys/policy/:prefix`                                                         |
-| `readPolicyByName`                       | `GET /sys/policy/:name`                                                            |
-| `writePolicy`                            | `POST /sys/policy/:name`                                                           |
-| `deletePolicy`                           | `DELETE /sys/policy/:name`                                                         |
-| `readPprofIndex`                         | `GET /sys/pprof/`                                                                  |
-| `readPprofAllocs`                        | `GET /sys/pprof/allocs`                                                            |
-| `readPprofBlock`                         | `GET /sys/pprof/block`                                                             |
-| `readPprofCmdline`                       | `GET /sys/pprof/cmdline`                                                           |
-| `readPprofGoroutine`                     | `GET /sys/pprof/goroutine`                                                         |
-| `readPprofHeap`                          | `GET /sys/pprof/heap`                                                              |
-| `readPprofMutex`                         | `GET /sys/pprof/mutex`                                                             |
-| `readPprofProfile`                       | `GET /sys/pprof/profile`                                                           |
-| `readPprofSymbol`                        | `GET /sys/pprof/symbol`                                                            |
-| `readPprofThreadcreate`                  | `GET /sys/pprof/threadcreate`                                                      |
-| `readPprofTrace`                         | `GET /sys/pprof/trace`                                                             |
-| `writeQuotasConfig`                      | `POST /sys/quotas/config`                                                          |
-| `readQuotasConfig`                       | `GET /sys/quotas/config`                                                           |
-| `writeQuotasRateLimit`                   | `POST /sys/quotas/rate-limit/:name`                                                |
-| `deleteQuotasRateLimit`                  | `DELETE /sys/quotas/rate-limit/:name`                                              |
-| `readQuotasRateLimit`                    | `GET /sys/quotas/rate-limit/:name`                                                 |
-| `listQuotasRateLimit`                    | `LIST /sys/quotas/rate-limit`                                                      |
-| `readRaw`                                | `GET /sys/raw/:path`                                                               |
-| `writeRaw`                               | `POST /sys/raw/:path`                                                              |
-| `listRaw`                                | `LIST /sys/raw/:prefix`                                                            |
-| `listRawViaGet`                          | `GET /sys/raw/:prefix`                                                             |
-| `deleteRaw`                              | `DELETE /sys/raw/:path`                                                            |
-| `readRekeyRecoveryKeyInit`               | `GET /sys/rekey-recovery-key/init`                                                 |
-| `writeRekeyRecoveryKeyInit`              | `POST /sys/rekey-recovery-key/init`                                                |
-| `deleteRekeyRecoveryKeyInit`             | `DELETE /sys/rekey-recovery-key/init`                                              |
-| `readRekeyRecoveryKeyBackup`             | `GET /sys/rekey/recovery-key-backup`                                               |
-| `deleteRekeyRecoveryKeyBackup`           | `DELETE /sys/rekey/recovery-key-backup`                                            |
-| `rekeyRecoveryKeyUpdate`                 | `POST /sys/rekey-recovery-key/update`                                              |
-| `readRekeyRecoveryKeyVerify`             | `GET /sys/rekey-recovery-key/verify`                                               |
-| `deleteRekeyRecoveryKeyVerify`           | `DELETE /sys/rekey-recovery-key/verify`                                            |
-| `rekeyRecoveryKeyVerify`                 | `POST /sys/rekey-recovery-key/verify`                                              |
-| `readRekeyInit`                          | `GET /sys/rekey/init`                                                              |
-| `writeRekeyInit`                         | `POST /sys/rekey/init`                                                             |
-| `deleteRekeyInit`                        | `DELETE /sys/rekey/init`                                                           |
-| `readRekeyBackup`                        | `GET /sys/rekey/backup`                                                            |
-| `deleteRekeyBackup`                      | `DELETE /sys/rekey/backup`                                                         |
-| `rekeyUpdate`                            | `POST /sys/rekey/update`                                                           |
-| `readRekeyVerify`                        | `GET /sys/rekey/verify`                                                            |
-| `deleteRekeyVerify`                      | `DELETE /sys/rekey/verify`                                                         |
-| `rekeyVerify`                            | `POST /sys/rekey/verify`                                                           |
-| `remount`                                | `POST /sys/remount`                                                                |
-| `readRemountStatus`                      | `GET /sys/remount/status/:migration_id`                                            |
-| `readRotateBackup`                       | `GET /sys/rotate/(root\|recovery)/backup`                                          |
-| `deleteRotateBackup`                     | `DELETE /sys/rotate/(root\|recovery)/backup`                                       |
-| `readRotateInit`                         | `GET /sys/rotate/(root\|recovery)/init`                                            |
-| `writeRotateInit`                        | `POST /sys/rotate/(root\|recovery)/init`                                           |
-| `deleteRotateInit`                       | `DELETE /sys/rotate/(root\|recovery)/init`                                         |
-| `writeRotateKeyringConfig`               | `POST /sys/rotate/keyring/config`                                                  |
-| `writeRotateConfig`                      | `POST /sys/rotate/config`                                                          |
-| `readRotateKeyringConfig`                | `GET /sys/rotate/keyring/config`                                                   |
-| `readRotateConfig`                       | `GET /sys/rotate/config`                                                           |
-| `writeRotateKeyring`                     | `POST /sys/rotate/keyring`                                                         |
-| `rotate`                                 | `POST /sys/rotate`                                                                 |
-| `writeRotateRoot`                        | `POST /sys/rotate/root`                                                            |
-| `rotateUpdate`                           | `POST /sys/rotate/(root\|recovery)/update`                                         |
-| `readRotateVerify`                       | `GET /sys/rotate/(root\|recovery)/verify`                                          |
-| `deleteRotateVerify`                     | `DELETE /sys/rotation/(root\|recovery)/verify`                                     |
-| `rotateVerify`                           | `POST /sys/rotate/(root\|recovery)/verify`                                         |
-| `readSealStatus`                         | `GET /sys/seal-status`                                                             |
-| `seal`                                   | `POST /sys/seal`                                                                   |
-| `stepDown`                               | `POST /sys/step-down`                                                              |
-| `storageRaftJoin`                        | `POST /sys/storage/raft/join`                                                      |
-| `readStorageRaftConfiguration`           | `GET /sys/storage/raft/configuration`                                              |
-| `storageRaftRemovePeer`                  | `POST /sys/storage/raft/remove-peer`                                               |
-| `storageRaftPromote`                     | `POST /sys/storage/raft/promote`                                                   |
-| `storageRaftDemote`                      | `POST /sys/storage/raft/demote`                                                    |
-| `readStorageRaftSnapshot`                | `GET /sys/storage/raft/snapshot`                                                   |
-| `writeStorageRaftSnapshot`               | `POST /sys/storage/raft/snapshot`                                                  |
-| `writeStorageRaftSnapshotForce`          | `POST /sys/storage/raft/snapshot-force`                                            |
-| `storageRaftBootstrap`                   | `POST /sys/storage/raft/bootstrap`                                                 |
-| `readStorageRaftAutopilotState`          | `GET /sys/storage/raft/autopilot/state`                                            |
-| `readStorageRaftAutopilotConfiguration`  | `GET /sys/storage/raft/autopilot/configuration`                                    |
-| `writeStorageRaftAutopilotConfiguration` | `POST /sys/storage/raft/autopilot/configuration`                                   |
-| `toolsRandom`                            | `POST /sys/tools/random(/:source)(/:bytes)`                                        |
-| `toolsHash`                              | `POST /sys/tools/hash(/:algorithm)`                                                |
-| `unseal`                                 | `POST /sys/unseal`                                                                 |
-| `readLockedUsers`                        | `GET /sys/locked-users`                                                            |
-| `lockedUsersUnlock`                      | `POST /sys/locked-users/:mount_accessor/unlock/:alias-identifier`                  |
-| `listVersionHistory`                     | `LIST /sys/version-history`                                                        |
-| `listWorkflowsManage`                    | `LIST /sys/workflows/manage`                                                       |
-| `listWorkflowsManageByPrefix`            | `LIST /sys/workflows/manage/:prefix`                                               |
-| `readWorkflowsManage`                    | `GET /sys/workflows/manage/:path`                                                  |
-| `writeWorkflowsManage`                   | `POST /sys/workflows/manage/:path`                                                 |
-| `deleteWorkflowsManage`                  | `DELETE /sys/workflows/manage/:path`                                               |
-| `workflowsExecute`                       | `POST /sys/workflows/execute/:path`                                                |
-| `workflowsUnauthedExecute`               | `POST /sys/workflows/unauthed-execute/:path`                                       |
-| `workflowsTrace`                         | `POST /sys/workflows/trace/:path`                                                  |
-| `wrappingLookup`                         | `POST /sys/wrapping/lookup`                                                        |
-| `wrappingRewrap`                         | `POST /sys/wrapping/rewrap`                                                        |
-| `wrappingUnwrap`                         | `POST /sys/wrapping/unwrap`                                                        |
-| `wrappingWrap`                           | `POST /sys/wrapping/wrap`                                                          |
+| Method                                   | Operation                                        |
+| ---------------------------------------- | ------------------------------------------------ |
+| `readHaStatus`                           | `GET /sys/ha-status`                             |
+| `checkHealth`                            | `HEAD /sys/health`                               |
+| `readHealth`                             | `GET /sys/health`                                |
+| `readInit`                               | `GET /sys/init`                                  |
+| `writeInit`                              | `POST /sys/init`                                 |
+| `readLeader`                             | `GET /sys/leader`                                |
+| `readSealStatus`                         | `GET /sys/seal-status`                           |
+| `seal`                                   | `POST /sys/seal`                                 |
+| `stepDown`                               | `POST /sys/step-down`                            |
+| `storageRaftJoin`                        | `POST /sys/storage/raft/join`                    |
+| `readStorageRaftConfiguration`           | `GET /sys/storage/raft/configuration`            |
+| `storageRaftRemovePeer`                  | `POST /sys/storage/raft/remove-peer`             |
+| `storageRaftPromote`                     | `POST /sys/storage/raft/promote`                 |
+| `storageRaftDemote`                      | `POST /sys/storage/raft/demote`                  |
+| `readStorageRaftSnapshot`                | `GET /sys/storage/raft/snapshot`                 |
+| `writeStorageRaftSnapshot`               | `POST /sys/storage/raft/snapshot`                |
+| `writeStorageRaftSnapshotForce`          | `POST /sys/storage/raft/snapshot-force`          |
+| `storageRaftBootstrap`                   | `POST /sys/storage/raft/bootstrap`               |
+| `readStorageRaftAutopilotState`          | `GET /sys/storage/raft/autopilot/state`          |
+| `readStorageRaftAutopilotConfiguration`  | `GET /sys/storage/raft/autopilot/configuration`  |
+| `writeStorageRaftAutopilotConfiguration` | `POST /sys/storage/raft/autopilot/configuration` |
+| `unseal`                                 | `POST /sys/unseal`                               |
 
-## auth
+## system/keys
 
-| Method                                | Operation                                                       |
-| ------------------------------------- | --------------------------------------------------------------- |
-| `listApproleRole`                     | `LIST /auth/approle/role`                                       |
-| `writeApproleRole`                    | `POST /auth/approle/role/:role_name`                            |
-| `readApproleRole`                     | `GET /auth/approle/role/:role_name`                             |
-| `deleteApproleRole`                   | `DELETE /auth/approle/role/:role_name`                          |
-| `readApproleRoleRoleId`               | `GET /auth/approle/role/:role_name/role-id`                     |
-| `writeApproleRoleRoleId`              | `POST /auth/approle/role/:role_name/role-id`                    |
-| `writeApproleRoleSecretId`            | `POST /auth/approle/role/:role_name/secret-id`                  |
-| `listApproleRoleSecretId`             | `LIST /auth/approle/role/:role_name/secret-id`                  |
-| `approleRoleSecretIdLookup`           | `POST /auth/approle/role/:role_name/secret-id/lookup`           |
-| `approleRoleSecretIdDestroy`          | `POST /auth/approle/role/:role_name/secret-id/destroy`          |
-| `approleRoleSecretIdAccessorLookup`   | `POST /auth/approle/role/:role_name/secret-id-accessor/lookup`  |
-| `approleRoleSecretIdAccessorDestroy`  | `POST /auth/approle/role/:role_name/secret-id-accessor/destroy` |
-| `writeApproleRoleCustomSecretId`      | `POST /auth/approle/role/:role_name/custom-secret-id`           |
-| `approleLogin`                        | `POST /auth/approle/login`                                      |
-| `readApproleRolePolicies`             | `GET /auth/approle/role/:role_name/policies`                    |
-| `writeApproleRolePolicies`            | `POST /auth/approle/role/:role_name/policies`                   |
-| `deleteApproleRolePolicies`           | `DELETE /auth/approle/role/:role_name/policies`                 |
-| `readApproleRoleSecretIdNumUses`      | `GET /auth/approle/role/:role_name/secret-id-num-uses`          |
-| `writeApproleRoleSecretIdNumUses`     | `POST /auth/approle/role/:role_name/secret-id-num-uses`         |
-| `deleteApproleRoleSecretIdNumUses`    | `DELETE /auth/approle/role/:role_name/secret-id-num-uses`       |
-| `readApproleRoleSecretIdTtl`          | `GET /auth/approle/role/:role_name/secret-id-ttl`               |
-| `writeApproleRoleSecretIdTtl`         | `POST /auth/approle/role/:role_name/secret-id-ttl`              |
-| `deleteApproleRoleSecretIdTtl`        | `DELETE /auth/approle/role/:role_name/secret-id-ttl`            |
-| `readApproleRoleTokenTtl`             | `GET /auth/approle/role/:role_name/token-ttl`                   |
-| `writeApproleRoleTokenTtl`            | `POST /auth/approle/role/:role_name/token-ttl`                  |
-| `deleteApproleRoleTokenTtl`           | `DELETE /auth/approle/role/:role_name/token-ttl`                |
-| `readApproleRoleTokenMaxTtl`          | `GET /auth/approle/role/:role_name/token-max-ttl`               |
-| `writeApproleRoleTokenMaxTtl`         | `POST /auth/approle/role/:role_name/token-max-ttl`              |
-| `deleteApproleRoleTokenMaxTtl`        | `DELETE /auth/approle/role/:role_name/token-max-ttl`            |
-| `readApproleRoleBindSecretId`         | `GET /auth/approle/role/:role_name/bind-secret-id`              |
-| `writeApproleRoleBindSecretId`        | `POST /auth/approle/role/:role_name/bind-secret-id`             |
-| `deleteApproleRoleBindSecretId`       | `DELETE /auth/approle/role/:role_name/bind-secret-id`           |
-| `readApproleRoleSecretIdBoundCidrs`   | `GET /auth/approle/role/:role_name/secret-id-bound-cidrs`       |
-| `writeApproleRoleSecretIdBoundCidrs`  | `POST /auth/approle/role/:role_name/secret-id-bound-cidrs`      |
-| `deleteApproleRoleSecretIdBoundCidrs` | `DELETE /auth/approle/role/:role_name/secret-id-bound-cidrs`    |
-| `readApproleRoleTokenBoundCidrs`      | `GET /auth/approle/role/:role_name/token-bound-cidrs`           |
-| `writeApproleRoleTokenBoundCidrs`     | `POST /auth/approle/role/:role_name/token-bound-cidrs`          |
-| `deleteApproleRoleTokenBoundCidrs`    | `DELETE /auth/approle/role/:role_name/token-bound-cidrs`        |
-| `readApproleRolePeriod`               | `GET /auth/approle/role/:role_name/period`                      |
-| `writeApproleRolePeriod`              | `POST /auth/approle/role/:role_name/period`                     |
-| `deleteApproleRolePeriod`             | `DELETE /auth/approle/role/:role_name/period`                   |
-| `writeApproleTidySecretId`            | `POST /auth/approle/tidy/secret-id`                             |
-| `writeCertCerts`                      | `POST /auth/cert/certs/:name`                                   |
-| `readCertCerts`                       | `GET /auth/cert/certs/:name`                                    |
-| `listCertCerts`                       | `LIST /auth/cert/certs`                                         |
-| `deleteCertCerts`                     | `DELETE /auth/cert/certs/:name`                                 |
-| `listCertCrls`                        | `LIST /auth/cert/crls`                                          |
-| `writeCertCrls`                       | `POST /auth/cert/crls/:name`                                    |
-| `readCertCrls`                        | `GET /auth/cert/crls/:name`                                     |
-| `deleteCertCrls`                      | `DELETE /auth/cert/crls/:name`                                  |
-| `writeCertConfig`                     | `POST /auth/cert/config`                                        |
-| `certLogin`                           | `POST /auth/cert/login`                                         |
-| `writeJwtConfig`                      | `POST /auth/jwt/config`                                         |
-| `readJwtConfig`                       | `GET /auth/jwt/config`                                          |
-| `writeJwtRole`                        | `POST /auth/jwt/role/:name`                                     |
-| `readJwtRole`                         | `GET /auth/jwt/role/:name`                                      |
-| `listJwtRole`                         | `LIST /auth/jwt/role`                                           |
-| `deleteJwtRole`                       | `DELETE /auth/jwt/role/:name`                                   |
-| `writeJwtOidcAuthUrl`                 | `POST /auth/jwt/oidc/auth_url`                                  |
-| `readJwtOidcCallback`                 | `GET /auth/jwt/oidc/callback`                                   |
-| `readJwtOidcPoll`                     | `GET /auth/jwt/oidc/poll`                                       |
-| `jwtLogin`                            | `POST /auth/jwt/login`                                          |
-| `listJwtCelRole`                      | `LIST /auth/jwt/cel/roles`                                      |
-| `readJwtCelRole`                      | `GET /auth/jwt/cel/roles/:name`                                 |
-| `writeJwtCelRole`                     | `POST /auth/jwt/cel/roles/:name`                                |
-| `patchJwtCelRole`                     | `PATCH /auth/jwt/cel/roles/:name`                               |
-| `deleteJwtCelRole`                    | `DELETE /auth/jwt/cel/roles/:name`                              |
-| `jwtCelLogin`                         | `POST /auth/jwt/cel/login`                                      |
-| `writeKerberosConfig`                 | `POST /auth/kerberos/config`                                    |
-| `readKerberosConfig`                  | `GET /auth/kerberos/config`                                     |
-| `writeKerberosConfigLdap`             | `POST /auth/kerberos/config/ldap`                               |
-| `readKerberosConfigLdap`              | `GET /auth/kerberos/config/ldap`                                |
-| `listKerberosGroups`                  | `LIST /auth/kerberos/groups`                                    |
-| `readKerberosGroups`                  | `GET /auth/kerberos/groups/:name`                               |
-| `writeKerberosGroups`                 | `POST /auth/kerberos/groups/:name`                              |
-| `deleteKerberosGroups`                | `DELETE /auth/kerberos/groups/:name`                            |
-| `kerberosLogin`                       | `POST /auth/kerberos/login`                                     |
-| `writeKubernetesConfig`               | `POST /auth/kubernetes/config`                                  |
-| `readKubernetesConfig`                | `GET /auth/kubernetes/config`                                   |
-| `writeKubernetesRole`                 | `POST /auth/kubernetes/role/:name`                              |
-| `readKubernetesRole`                  | `GET /auth/kubernetes/role/:name`                               |
-| `listKubernetesRole`                  | `LIST /auth/kubernetes/role`                                    |
-| `listKubernetesRoleViaGet`            | `GET /auth/kubernetes/role`                                     |
-| `deleteKubernetesRole`                | `DELETE /auth/kubernetes/role/:role`                            |
-| `kubernetesLogin`                     | `POST /auth/kubernetes/login`                                   |
-| `writeLdapConfig`                     | `POST /auth/ldap/config`                                        |
-| `readLdapConfig`                      | `GET /auth/ldap/config`                                         |
-| `listLdapGroups`                      | `LIST /auth/ldap/groups`                                        |
-| `readLdapGroups`                      | `GET /auth/ldap/groups/:name`                                   |
-| `writeLdapGroups`                     | `POST /auth/ldap/groups/:name`                                  |
-| `deleteLdapGroups`                    | `DELETE /auth/ldap/groups/:name`                                |
-| `listLdapUsers`                       | `LIST /auth/ldap/users`                                         |
-| `readLdapUsers`                       | `GET /auth/ldap/users/:username`                                |
-| `writeLdapUsers`                      | `POST /auth/ldap/users/:username`                               |
-| `deleteLdapUsers`                     | `DELETE /auth/ldap/users/:username`                             |
-| `ldapLogin`                           | `POST /auth/ldap/login/:username`                               |
-| `writeRadiusConfig`                   | `POST /auth/radius/config`                                      |
-| `writeRadiusUsers`                    | `POST /auth/radius/users/:username`                             |
-| `readRadiusUsers`                     | `GET /auth/radius/users/:username`                              |
-| `deleteRadiusUsers`                   | `DELETE /auth/radius/users/:username`                           |
-| `listRadiusUsers`                     | `LIST /auth/radius/users`                                       |
-| `radiusLogin`                         | `POST /auth/radius/login`                                       |
-| `radiusLoginByUsername`               | `POST /auth/radius/login/:username`                             |
-| `listTokenAccessors`                  | `LIST /auth/token/accessors`                                    |
-| `writeTokenCreate`                    | `POST /auth/token/create`                                       |
-| `writeTokenCreateOrphan`              | `POST /auth/token/create-orphan`                                |
-| `writeTokenCreateByRoleName`          | `POST /auth/token/create/:role_name`                            |
-| `tokenLookup`                         | `POST /auth/token/lookup`                                       |
-| `readTokenLookupSelf`                 | `GET /auth/token/lookup-self`                                   |
-| `tokenLookupAccessor`                 | `POST /auth/token/lookup-accessor`                              |
-| `tokenRenew`                          | `POST /auth/token/renew`                                        |
-| `tokenRenewSelf`                      | `POST /auth/token/renew-self`                                   |
-| `tokenRenewAccessor`                  | `POST /auth/token/renew-accessor`                               |
-| `tokenRevoke`                         | `POST /auth/token/revoke`                                       |
-| `tokenRevokeSelf`                     | `POST /auth/token/revoke-self`                                  |
-| `tokenRevokeAccessor`                 | `POST /auth/token/revoke-accessor`                              |
-| `tokenRevokeOrphan`                   | `POST /auth/token/revoke-orphan`                                |
-| `readTokenRoles`                      | `GET /auth/token/roles/:role_name`                              |
-| `listTokenRoles`                      | `LIST /auth/token/roles`                                        |
-| `writeTokenRoles`                     | `POST /auth/token/roles/:role_name`                             |
-| `deleteTokenRoles`                    | `DELETE /auth/token/roles/:role_name`                           |
-| `tokenTidy`                           | `POST /auth/token/tidy`                                         |
-| `writeUserpassUsers`                  | `POST /auth/userpass/users/:username`                           |
-| `readUserpassUsers`                   | `GET /auth/userpass/users/:username`                            |
-| `deleteUserpassUsers`                 | `DELETE /auth/userpass/users/:username`                         |
-| `writeUserpassUsersPassword`          | `POST /auth/userpass/users/:username/password`                  |
-| `writeUserpassUsersPolicies`          | `POST /auth/userpass/users/:username/policies`                  |
-| `listUserpassUsers`                   | `LIST /auth/userpass/users`                                     |
-| `userpassLogin`                       | `POST /auth/userpass/login/:username`                           |
+| Method                               | Operation                                      |
+| ------------------------------------ | ---------------------------------------------- |
+| `decodeToken`                        | `POST /sys/decode-token`                       |
+| `readGenerateRecoveryTokenAttempt`   | `GET /sys/generate-recovery-token/attempt`     |
+| `writeGenerateRecoveryTokenAttempt`  | `POST /sys/generate-recovery-token/attempt`    |
+| `deleteGenerateRecoveryTokenAttempt` | `DELETE /sys/generate-recovery-token/attempt`  |
+| `generateRecoveryTokenUpdate`        | `POST /sys/generate-recovery-token/update`     |
+| `readGenerateRootTokenAttempt`       | `GET /sys/generate-root-token/attempt`         |
+| `writeGenerateRootTokenAttempt`      | `POST /sys/generate-root-token/attempt`        |
+| `deleteGenerateRootTokenAttempt`     | `DELETE /sys/generate-root-token/attempt`      |
+| `generateRootTokenUpdate`            | `POST /sys/generate-root-token/update`         |
+| `readGenerateRootAttempt`            | `GET /sys/generate-root/attempt`               |
+| `writeGenerateRootAttempt`           | `POST /sys/generate-root/attempt`              |
+| `deleteGenerateRootAttempt`          | `DELETE /sys/generate-root/attempt`            |
+| `generateRootUpdate`                 | `POST /sys/generate-root/update`               |
+| `readKeyStatus`                      | `GET /sys/key-status`                          |
+| `readRekeyRecoveryKeyInit`           | `GET /sys/rekey-recovery-key/init`             |
+| `writeRekeyRecoveryKeyInit`          | `POST /sys/rekey-recovery-key/init`            |
+| `deleteRekeyRecoveryKeyInit`         | `DELETE /sys/rekey-recovery-key/init`          |
+| `readRekeyRecoveryKeyBackup`         | `GET /sys/rekey/recovery-key-backup`           |
+| `deleteRekeyRecoveryKeyBackup`       | `DELETE /sys/rekey/recovery-key-backup`        |
+| `rekeyRecoveryKeyUpdate`             | `POST /sys/rekey-recovery-key/update`          |
+| `readRekeyRecoveryKeyVerify`         | `GET /sys/rekey-recovery-key/verify`           |
+| `deleteRekeyRecoveryKeyVerify`       | `DELETE /sys/rekey-recovery-key/verify`        |
+| `rekeyRecoveryKeyVerify`             | `POST /sys/rekey-recovery-key/verify`          |
+| `readRekeyInit`                      | `GET /sys/rekey/init`                          |
+| `writeRekeyInit`                     | `POST /sys/rekey/init`                         |
+| `deleteRekeyInit`                    | `DELETE /sys/rekey/init`                       |
+| `readRekeyBackup`                    | `GET /sys/rekey/backup`                        |
+| `deleteRekeyBackup`                  | `DELETE /sys/rekey/backup`                     |
+| `rekeyUpdate`                        | `POST /sys/rekey/update`                       |
+| `readRekeyVerify`                    | `GET /sys/rekey/verify`                        |
+| `deleteRekeyVerify`                  | `DELETE /sys/rekey/verify`                     |
+| `rekeyVerify`                        | `POST /sys/rekey/verify`                       |
+| `readRotateBackup`                   | `GET /sys/rotate/(root\|recovery)/backup`      |
+| `deleteRotateBackup`                 | `DELETE /sys/rotate/(root\|recovery)/backup`   |
+| `readRotateInit`                     | `GET /sys/rotate/(root\|recovery)/init`        |
+| `writeRotateInit`                    | `POST /sys/rotate/(root\|recovery)/init`       |
+| `deleteRotateInit`                   | `DELETE /sys/rotate/(root\|recovery)/init`     |
+| `writeRotateKeyringConfig`           | `POST /sys/rotate/keyring/config`              |
+| `writeRotateConfig`                  | `POST /sys/rotate/config`                      |
+| `readRotateKeyringConfig`            | `GET /sys/rotate/keyring/config`               |
+| `readRotateConfig`                   | `GET /sys/rotate/config`                       |
+| `writeRotateKeyring`                 | `POST /sys/rotate/keyring`                     |
+| `rotate`                             | `POST /sys/rotate`                             |
+| `writeRotateRoot`                    | `POST /sys/rotate/root`                        |
+| `rotateUpdate`                       | `POST /sys/rotate/(root\|recovery)/update`     |
+| `readRotateVerify`                   | `GET /sys/rotate/(root\|recovery)/verify`      |
+| `deleteRotateVerify`                 | `DELETE /sys/rotation/(root\|recovery)/verify` |
+| `rotateVerify`                       | `POST /sys/rotate/(root\|recovery)/verify`     |
 
-## identity
+## system/external-keys
 
-| Method                                         | Operation                                                            |
-| ---------------------------------------------- | -------------------------------------------------------------------- |
-| `writeEntityAlias`                             | `POST /identity/entity-alias`                                        |
-| `readEntityAliasId`                            | `GET /identity/entity-alias/id/:id`                                  |
-| `writeEntityAliasId`                           | `POST /identity/entity-alias/id/:id`                                 |
-| `deleteEntityAliasId`                          | `DELETE /identity/entity-alias/id/:id`                               |
-| `listEntityAliasId`                            | `LIST /identity/entity-alias/id`                                     |
-| `listEntityAliasIdViaGet`                      | `GET /identity/entity-alias/id`                                      |
-| `writeEntity`                                  | `POST /identity/entity`                                              |
-| `readEntityId`                                 | `GET /identity/entity/id/:id`                                        |
-| `writeEntityId`                                | `POST /identity/entity/id/:id`                                       |
-| `deleteEntityId`                               | `DELETE /identity/entity/id/:id`                                     |
-| `entityBatchDelete`                            | `POST /identity/entity/batch-delete`                                 |
-| `listEntityId`                                 | `LIST /identity/entity/id`                                           |
-| `listEntityIdViaGet`                           | `GET /identity/entity/id`                                            |
-| `writeEntityName`                              | `POST /identity/entity/name/:name`                                   |
-| `readEntityName`                               | `GET /identity/entity/name/:name`                                    |
-| `deleteEntityName`                             | `DELETE /identity/entity/name/:name`                                 |
-| `listEntityName`                               | `LIST /identity/entity/name`                                         |
-| `listEntityNameViaGet`                         | `GET /identity/entity/name`                                          |
-| `entityMerge`                                  | `POST /identity/entity/merge`                                        |
-| `writeGroupAlias`                              | `POST /identity/group-alias`                                         |
-| `writeGroupAliasId`                            | `POST /identity/group-alias/id/:id`                                  |
-| `readGroupAliasId`                             | `GET /identity/group-alias/id/:id`                                   |
-| `deleteGroupAliasId`                           | `DELETE /identity/group-alias/id/:id`                                |
-| `listGroupAliasId`                             | `LIST /identity/group-alias/id`                                      |
-| `listGroupAliasIdViaGet`                       | `GET /identity/group-alias/id`                                       |
-| `writeGroup`                                   | `POST /identity/group`                                               |
-| `readGroupId`                                  | `GET /identity/group/id/:id`                                         |
-| `writeGroupId`                                 | `POST /identity/group/id/:id`                                        |
-| `deleteGroupId`                                | `DELETE /identity/group/id/:id`                                      |
-| `listGroupId`                                  | `LIST /identity/group/id`                                            |
-| `listGroupIdViaGet`                            | `GET /identity/group/id`                                             |
-| `writeGroupName`                               | `POST /identity/group/name/:name`                                    |
-| `readGroupName`                                | `GET /identity/group/name/:name`                                     |
-| `deleteGroupName`                              | `DELETE /identity/group/name/:name`                                  |
-| `listGroupName`                                | `LIST /identity/group/name`                                          |
-| `listGroupNameViaGet`                          | `GET /identity/group/name`                                           |
-| `writeLookupEntity`                            | `POST /identity/lookup/entity`                                       |
-| `writeLookupGroup`                             | `POST /identity/lookup/group`                                        |
-| `writeMfaMethodDuo`                            | `POST /identity/mfa/method/duo/:method_id`                           |
-| `readMfaMethodDuo`                             | `GET /identity/mfa/method/duo/:id`                                   |
-| `deleteMfaMethodDuo`                           | `DELETE /identity/mfa/method/duo/:id`                                |
-| `listMfaMethodDuo`                             | `LIST /identity/mfa/method/duo`                                      |
-| `writeMfaLoginEnforcement`                     | `POST /identity/mfa/login-enforcement/:name`                         |
-| `readMfaLoginEnforcement`                      | `GET /identity/mfa/login-enforcement/:name`                          |
-| `deleteMfaLoginEnforcement`                    | `DELETE /identity/mfa/login-enforcement/:name`                       |
-| `listMfaLoginEnforcement`                      | `LIST /identity/mfa/login-enforcement`                               |
-| `writeMfaMethodOkta`                           | `POST /identity/mfa/method/okta/:method_id`                          |
-| `readMfaMethodOkta`                            | `GET /identity/mfa/method/okta/:id`                                  |
-| `deleteMfaMethodOkta`                          | `DELETE /identity/mfa/method/okta/:id`                               |
-| `listMfaMethodOkta`                            | `LIST /identity/mfa/method/okta`                                     |
-| `writeMfaMethodPingid`                         | `POST /identity/mfa/method/pingid/:method_id`                        |
-| `readMfaMethodPingid`                          | `GET /identity/mfa/method/pingid/:id`                                |
-| `deleteMfaMethodPingid`                        | `DELETE /identity/mfa/method/pingid/:id`                             |
-| `listMfaMethodPingid`                          | `LIST /identity/mfa/method/pingid`                                   |
-| `writeMfaMethodTotp`                           | `POST /identity/mfa/method/totp/:method_id`                          |
-| `readMfaMethodTotp`                            | `GET /identity/mfa/method/totp/:id`                                  |
-| `deleteMfaMethodTotp`                          | `DELETE /identity/mfa/method/totp/:id`                               |
-| `listMfaMethodTotp`                            | `LIST /identity/mfa/method/totp`                                     |
-| `mfaMethodTotpGenerate`                        | `POST /identity/mfa/method/totp/generate`                            |
-| `mfaMethodTotpAdminGenerate`                   | `POST /identity/mfa/method/totp/admin-generate`                      |
-| `mfaMethodTotpAdminDestroy`                    | `POST /identity/mfa/method/totp/admin-destroy`                       |
-| `writeOidcProvider`                            | `POST /identity/oidc/provider/:name`                                 |
-| `readOidcProvider`                             | `GET /identity/oidc/provider/:name`                                  |
-| `listOidcProvider`                             | `LIST /identity/oidc/provider`                                       |
-| `deleteOidcProvider`                           | `DELETE /identity/oidc/provider/:name`                               |
-| `writeOidcScope`                               | `POST /identity/oidc/scope/:name`                                    |
-| `readOidcScope`                                | `GET /identity/oidc/scope/:name`                                     |
-| `listOidcScope`                                | `LIST /identity/oidc/scope`                                          |
-| `deleteOidcScope`                              | `DELETE /identity/oidc/scope/:name`                                  |
-| `writeOidcClient`                              | `POST /identity/oidc/client/:name`                                   |
-| `readOidcClient`                               | `GET /identity/oidc/client/:name`                                    |
-| `listOidcClient`                               | `LIST /identity/oidc/client`                                         |
-| `deleteOidcClient`                             | `DELETE /identity/oidc/client/:name`                                 |
-| `writeOidcAssignment`                          | `POST /identity/oidc/assignment/:name`                               |
-| `readOidcAssignment`                           | `GET /identity/oidc/assignment/:name`                                |
-| `listOidcAssignment`                           | `LIST /identity/oidc/assignment`                                     |
-| `deleteOidcAssignment`                         | `DELETE /identity/oidc/assignment/:name`                             |
-| `readOidcProviderWellKnownOpenidConfiguration` | `GET /identity/oidc/provider/:name/.well-known/openid-configuration` |
-| `readOidcProviderWellKnownKeys`                | `GET /identity/oidc/provider/:name/.well-known/keys`                 |
-| `readOidcProviderAuthorize`                    | `GET /identity/oidc/provider/:name/authorize`                        |
-| `oidcProviderAuthorize`                        | `POST /identity/oidc/provider/:name/authorize`                       |
-| `writeOidcProviderToken`                       | `POST /identity/oidc/provider/:name/token`                           |
-| `oidcProviderUserinfo`                         | `POST /identity/oidc/provider/:name/userinfo`                        |
-| `writeOidcConfig`                              | `POST /identity/oidc/config`                                         |
-| `readOidcConfig`                               | `GET /identity/oidc/config`                                          |
-| `writeOidcKey`                                 | `POST /identity/oidc/key/:name`                                      |
-| `readOidcKey`                                  | `GET /identity/oidc/key/:name`                                       |
-| `deleteOidcKey`                                | `DELETE /identity/oidc/key/:name`                                    |
-| `listOidcKey`                                  | `LIST /identity/oidc/key`                                            |
-| `oidcKeyRotate`                                | `POST /identity/oidc/key/:name/rotate`                               |
-| `writeOidcRole`                                | `POST /identity/oidc/role/:name`                                     |
-| `readOidcRole`                                 | `GET /identity/oidc/role/:name`                                      |
-| `deleteOidcRole`                               | `DELETE /identity/oidc/role/:name`                                   |
-| `listOidcRole`                                 | `LIST /identity/oidc/role`                                           |
-| `readOidcToken`                                | `GET /identity/oidc/token/:name`                                     |
-| `oidcIntrospect`                               | `POST /identity/oidc/introspect`                                     |
-| `readOidcWellKnownOpenidConfiguration`         | `GET /identity/oidc/.well-known/openid-configuration`                |
+| Method                    | Operation                                                                          |
+| ------------------------- | ---------------------------------------------------------------------------------- |
+| `listConfigs`             | `LIST /sys/external-keys/configs`                                                  |
+| `writeConfigs`            | `POST /sys/external-keys/configs/:name`                                            |
+| `putConfigs`              | `PUT /sys/external-keys/configs/:name`                                             |
+| `patchConfigs`            | `PATCH /sys/external-keys/configs/:name`                                           |
+| `readConfigs`             | `GET /sys/external-keys/configs/:name`                                             |
+| `deleteConfigs`           | `DELETE /sys/external-keys/configs/:name`                                          |
+| `listConfigsKeys`         | `LIST /sys/external-keys/configs/:config_name/keys`                                |
+| `writeConfigsKeys`        | `POST /sys/external-keys/configs/:config_name/keys/:key_name`                      |
+| `putConfigsKeys`          | `PUT /sys/external-keys/configs/:config_name/keys/:key_name`                       |
+| `patchConfigsKeys`        | `PATCH /sys/external-keys/configs/:config_name/keys/:key_name`                     |
+| `readConfigsKeys`         | `GET /sys/external-keys/configs/:config_name/keys/:key_name`                       |
+| `deleteConfigsKeys`       | `DELETE /sys/external-keys/configs/:config_name/keys/:key_name`                    |
+| `listConfigsKeysGrants`   | `LIST /sys/external-keys/configs/:config_name/keys/:key_name/grants`               |
+| `writeConfigsKeysGrants`  | `POST /sys/external-keys/configs/:config_name/keys/:key_name/grants/:mount-path`   |
+| `putConfigsKeysGrants`    | `PUT /sys/external-keys/configs/:config_name/keys/:key_name/grants/:mount-path`    |
+| `deleteConfigsKeysGrants` | `DELETE /sys/external-keys/configs/:config_name/keys/:key_name/grants/:mount-path` |
+
+## system/mounts
+
+| Method                         | Operation                                 |
+| ------------------------------ | ----------------------------------------- |
+| `writeAuditHash`               | `POST /sys/audit-hash/:path`              |
+| `readAudit`                    | `GET /sys/audit`                          |
+| `writeAudit`                   | `POST /sys/audit/:path`                   |
+| `deleteAudit`                  | `DELETE /sys/audit/:path`                 |
+| `readAuth`                     | `GET /sys/auth`                           |
+| `writeAuth`                    | `POST /sys/auth/:path`                    |
+| `readAuthByPath`               | `GET /sys/auth/:path`                     |
+| `deleteAuth`                   | `DELETE /sys/auth/:path`                  |
+| `readAuthTune`                 | `GET /sys/auth/:path/tune`                |
+| `writeAuthTune`                | `POST /sys/auth/:path/tune`               |
+| `readMounts`                   | `GET /sys/mounts`                         |
+| `writeMounts`                  | `POST /sys/mounts/:path`                  |
+| `deleteMounts`                 | `DELETE /sys/mounts/:path`                |
+| `readMountsByPath`             | `GET /sys/mounts/:path`                   |
+| `readMountsTune`               | `GET /sys/mounts/:path/tune`              |
+| `writeMountsTune`              | `POST /sys/mounts/:path/tune`             |
+| `readPluginsCatalog`           | `GET /sys/plugins/catalog`                |
+| `listPluginsCatalogAuth`       | `LIST /sys/plugins/catalog/auth`          |
+| `listPluginsCatalogDatabase`   | `LIST /sys/plugins/catalog/database`      |
+| `listPluginsCatalogSecret`     | `LIST /sys/plugins/catalog/secret`        |
+| `writePluginsCatalog`          | `POST /sys/plugins/catalog/:type/:name`   |
+| `readPluginsCatalogByTypeName` | `GET /sys/plugins/catalog/:type/:name`    |
+| `deletePluginsCatalog`         | `DELETE /sys/plugins/catalog/:type/:name` |
+| `writePluginsReloadBackend`    | `POST /sys/plugins/reload/backend`        |
+| `remount`                      | `POST /sys/remount`                       |
+| `readRemountStatus`            | `GET /sys/remount/status/:migration_id`   |
+
+## system/access
+
+| Method                            | Operation                                                         |
+| --------------------------------- | ----------------------------------------------------------------- |
+| `writeCapabilitiesAccessor`       | `POST /sys/capabilities-accessor`                                 |
+| `writeCapabilitiesSelf`           | `POST /sys/capabilities-self`                                     |
+| `writeCapabilities`               | `POST /sys/capabilities`                                          |
+| `controlGroupAuthorize`           | `POST /sys/control-group/authorize`                               |
+| `controlGroupRequest`             | `POST /sys/control-group/request`                                 |
+| `mfaValidate`                     | `POST /sys/mfa/validate`                                          |
+| `listNamespaces`                  | `LIST /sys/namespaces`                                            |
+| `writeNamespaces`                 | `POST /sys/namespaces/:path`                                      |
+| `patchNamespaces`                 | `PATCH /sys/namespaces/:path`                                     |
+| `deleteNamespaces`                | `DELETE /sys/namespaces/:path`                                    |
+| `deleteNamespacesDeleteSealed`    | `DELETE /sys/namespaces/:path/delete-sealed`                      |
+| `readNamespaces`                  | `GET /sys/namespaces/:path`                                       |
+| `readNamespacesSealStatus`        | `GET /sys/namespaces/:path/seal-status`                           |
+| `namespacesUnseal`                | `PUT /sys/namespaces/:path/unseal`                                |
+| `namespacesSeal`                  | `PUT /sys/namespaces/:path/seal`                                  |
+| `writePoliciesPassword`           | `POST /sys/policies/password/:name`                               |
+| `listPoliciesPassword`            | `LIST /sys/policies/password`                                     |
+| `listPoliciesPasswordViaGet`      | `GET /sys/policies/password`                                      |
+| `readPoliciesPassword`            | `GET /sys/policies/password/:name`                                |
+| `deletePoliciesPassword`          | `DELETE /sys/policies/password/:name`                             |
+| `readPoliciesPasswordGenerate`    | `GET /sys/policies/password/:name/generate`                       |
+| `listPoliciesAcl`                 | `LIST /sys/policies/acl`                                          |
+| `listPoliciesAclByPrefix`         | `LIST /sys/policies/acl/:prefix`                                  |
+| `listPoliciesDetailedAcl`         | `LIST /sys/policies/detailed/acl`                                 |
+| `listPoliciesDetailedAclByPrefix` | `LIST /sys/policies/detailed/acl/:prefix`                         |
+| `readPoliciesAcl`                 | `GET /sys/policies/acl/:name`                                     |
+| `writePoliciesAcl`                | `POST /sys/policies/acl/:name`                                    |
+| `patchPoliciesAcl`                | `PATCH /sys/policies/acl/:name`                                   |
+| `deletePoliciesAcl`               | `DELETE /sys/policies/acl/:name`                                  |
+| `readPolicy`                      | `GET /sys/policy`                                                 |
+| `listPolicy`                      | `LIST /sys/policy/:prefix`                                        |
+| `readPolicyByName`                | `GET /sys/policy/:name`                                           |
+| `writePolicy`                     | `POST /sys/policy/:name`                                          |
+| `deletePolicy`                    | `DELETE /sys/policy/:name`                                        |
+| `readLockedUsers`                 | `GET /sys/locked-users`                                           |
+| `lockedUsersUnlock`               | `POST /sys/locked-users/:mount_accessor/unlock/:alias-identifier` |
+
+## system/leases
+
+| Method               | Operation                                |
+| -------------------- | ---------------------------------------- |
+| `leasesLookup`       | `POST /sys/leases/lookup`                |
+| `listLeasesLookup`   | `LIST /sys/leases/lookup/:prefix`        |
+| `leasesRenew`        | `POST /sys/leases/renew`                 |
+| `leasesRevoke`       | `POST /sys/leases/revoke`                |
+| `leasesRevokeForce`  | `POST /sys/leases/revoke-force/:prefix`  |
+| `leasesRevokePrefix` | `POST /sys/leases/revoke-prefix/:prefix` |
+| `leasesTidy`         | `POST /sys/leases/tidy`                  |
+| `readLeasesCount`    | `GET /sys/leases/count`                  |
+| `readLeases`         | `GET /sys/leases`                        |
+| `wrappingLookup`     | `POST /sys/wrapping/lookup`              |
+| `wrappingRewrap`     | `POST /sys/wrapping/rewrap`              |
+| `wrappingUnwrap`     | `POST /sys/wrapping/unwrap`              |
+| `wrappingWrap`       | `POST /sys/wrapping/wrap`                |
+
+## system/workflows
+
+| Method               | Operation                                    |
+| -------------------- | -------------------------------------------- |
+| `listManage`         | `LIST /sys/workflows/manage`                 |
+| `listManageByPrefix` | `LIST /sys/workflows/manage/:prefix`         |
+| `readManage`         | `GET /sys/workflows/manage/:path`            |
+| `writeManage`        | `POST /sys/workflows/manage/:path`           |
+| `deleteManage`       | `DELETE /sys/workflows/manage/:path`         |
+| `execute`            | `POST /sys/workflows/execute/:path`          |
+| `unauthedExecute`    | `POST /sys/workflows/unauthed-execute/:path` |
+| `trace`              | `POST /sys/workflows/trace/:path`            |
+
+## system/settings
+
+| Method                                   | Operation                                           |
+| ---------------------------------------- | --------------------------------------------------- |
+| `readConfigAuditingRequestHeaders`       | `GET /sys/config/auditing/request-headers`          |
+| `readConfigAuditingRequestHeadersByName` | `GET /sys/config/auditing/request-headers/:name`    |
+| `writeConfigAuditingRequestHeaders`      | `POST /sys/config/auditing/request-headers/:name`   |
+| `deleteConfigAuditingRequestHeaders`     | `DELETE /sys/config/auditing/request-headers/:name` |
+| `readConfigCors`                         | `GET /sys/config/cors`                              |
+| `writeConfigCors`                        | `POST /sys/config/cors`                             |
+| `deleteConfigCors`                       | `DELETE /sys/config/cors`                           |
+| `readConfigStateSanitized`               | `GET /sys/config/state/sanitized`                   |
+| `readConfigUiHeaders`                    | `GET /sys/config/ui/headers/:name`                  |
+| `writeConfigUiHeaders`                   | `POST /sys/config/ui/headers/:name`                 |
+| `deleteConfigUiHeaders`                  | `DELETE /sys/config/ui/headers/:name`               |
+| `listConfigUiHeaders`                    | `LIST /sys/config/ui/headers`                       |
+| `writeLoggers`                           | `POST /sys/loggers`                                 |
+| `writeLoggersByName`                     | `POST /sys/loggers/:name`                           |
+| `readLoggers`                            | `GET /sys/loggers`                                  |
+| `readLoggersByName`                      | `GET /sys/loggers/:name`                            |
+| `deleteLoggers`                          | `DELETE /sys/loggers`                               |
+| `deleteLoggersByName`                    | `DELETE /sys/loggers/:name`                         |
+| `writeQuotasConfig`                      | `POST /sys/quotas/config`                           |
+| `readQuotasConfig`                       | `GET /sys/quotas/config`                            |
+| `writeQuotasRateLimit`                   | `POST /sys/quotas/rate-limit/:name`                 |
+| `deleteQuotasRateLimit`                  | `DELETE /sys/quotas/rate-limit/:name`               |
+| `readQuotasRateLimit`                    | `GET /sys/quotas/rate-limit/:name`                  |
+| `listQuotasRateLimit`                    | `LIST /sys/quotas/rate-limit`                       |
+| `readRaw`                                | `GET /sys/raw/:path`                                |
+| `writeRaw`                               | `POST /sys/raw/:path`                               |
+| `listRaw`                                | `LIST /sys/raw/:prefix`                             |
+| `listRawViaGet`                          | `GET /sys/raw/:prefix`                              |
+| `deleteRaw`                              | `DELETE /sys/raw/:path`                             |
+| `toolsRandom`                            | `POST /sys/tools/random(/:source)(/:bytes)`         |
+| `toolsHash`                              | `POST /sys/tools/hash(/:algorithm)`                 |
+
+## system/diagnosis
+
+| Method                              | Operation                                   |
+| ----------------------------------- | ------------------------------------------- |
+| `readHostInfo`                      | `GET /sys/host-info`                        |
+| `readInFlightReq`                   | `GET /sys/in-flight-req`                    |
+| `readInternalInspectRequest`        | `GET /sys/internal/inspect/request/root`    |
+| `readInternalInspectRouterRoot`     | `GET /sys/internal/inspect/router/root`     |
+| `readInternalInspectRouterUuid`     | `GET /sys/internal/inspect/router/uuid`     |
+| `readInternalInspectRouterAccessor` | `GET /sys/internal/inspect/router/accessor` |
+| `readInternalInspectRouterStorage`  | `GET /sys/internal/inspect/router/storage`  |
+| `readInternalCountersEntities`      | `GET /sys/internal/counters/entities`       |
+| `readInternalCountersTokens`        | `GET /sys/internal/counters/tokens`         |
+| `readInternalSpecsOpenapi`          | `GET /sys/internal/specs/openapi`           |
+| `readInternalUiMounts`              | `GET /sys/internal/ui/mounts`               |
+| `readInternalUiMountsByPath`        | `GET /sys/internal/ui/mounts/:path`         |
+| `readInternalUiNamespaces`          | `GET /sys/internal/ui/namespaces`           |
+| `readInternalUiResultantAcl`        | `GET /sys/internal/ui/resultant-acl`        |
+| `readMetrics`                       | `GET /sys/metrics`                          |
+| `readMonitor`                       | `GET /sys/monitor`                          |
+| `readPprofIndex`                    | `GET /sys/pprof/`                           |
+| `readPprofAllocs`                   | `GET /sys/pprof/allocs`                     |
+| `readPprofBlock`                    | `GET /sys/pprof/block`                      |
+| `readPprofCmdline`                  | `GET /sys/pprof/cmdline`                    |
+| `readPprofGoroutine`                | `GET /sys/pprof/goroutine`                  |
+| `readPprofHeap`                     | `GET /sys/pprof/heap`                       |
+| `readPprofMutex`                    | `GET /sys/pprof/mutex`                      |
+| `readPprofProfile`                  | `GET /sys/pprof/profile`                    |
+| `readPprofSymbol`                   | `GET /sys/pprof/symbol`                     |
+| `readPprofThreadcreate`             | `GET /sys/pprof/threadcreate`               |
+| `readPprofTrace`                    | `GET /sys/pprof/trace`                      |
+| `listVersionHistory`                | `LIST /sys/version-history`                 |
+
+## auth/token
+
+| Method             | Operation                             |
+| ------------------ | ------------------------------------- |
+| `listAccessors`    | `LIST /auth/token/accessors`          |
+| `create`           | `POST /auth/token/create`             |
+| `createOrphan`     | `POST /auth/token/create-orphan`      |
+| `createByRoleName` | `POST /auth/token/create/:role_name`  |
+| `lookup`           | `POST /auth/token/lookup`             |
+| `readLookupSelf`   | `GET /auth/token/lookup-self`         |
+| `lookupAccessor`   | `POST /auth/token/lookup-accessor`    |
+| `renew`            | `POST /auth/token/renew`              |
+| `renewSelf`        | `POST /auth/token/renew-self`         |
+| `renewAccessor`    | `POST /auth/token/renew-accessor`     |
+| `revoke`           | `POST /auth/token/revoke`             |
+| `revokeSelf`       | `POST /auth/token/revoke-self`        |
+| `revokeAccessor`   | `POST /auth/token/revoke-accessor`    |
+| `revokeOrphan`     | `POST /auth/token/revoke-orphan`      |
+| `readRoles`        | `GET /auth/token/roles/:role_name`    |
+| `listRoles`        | `LIST /auth/token/roles`              |
+| `writeRoles`       | `POST /auth/token/roles/:role_name`   |
+| `deleteRoles`      | `DELETE /auth/token/roles/:role_name` |
+| `tidy`             | `POST /auth/token/tidy`               |
+
+## auth/approle
+
+| Method                         | Operation                                                       |
+| ------------------------------ | --------------------------------------------------------------- |
+| `listRole`                     | `LIST /auth/approle/role`                                       |
+| `writeRole`                    | `POST /auth/approle/role/:role_name`                            |
+| `readRole`                     | `GET /auth/approle/role/:role_name`                             |
+| `deleteRole`                   | `DELETE /auth/approle/role/:role_name`                          |
+| `readRoleRoleId`               | `GET /auth/approle/role/:role_name/role-id`                     |
+| `writeRoleRoleId`              | `POST /auth/approle/role/:role_name/role-id`                    |
+| `writeRoleSecretId`            | `POST /auth/approle/role/:role_name/secret-id`                  |
+| `listRoleSecretId`             | `LIST /auth/approle/role/:role_name/secret-id`                  |
+| `roleSecretIdLookup`           | `POST /auth/approle/role/:role_name/secret-id/lookup`           |
+| `roleSecretIdDestroy`          | `POST /auth/approle/role/:role_name/secret-id/destroy`          |
+| `roleSecretIdAccessorLookup`   | `POST /auth/approle/role/:role_name/secret-id-accessor/lookup`  |
+| `roleSecretIdAccessorDestroy`  | `POST /auth/approle/role/:role_name/secret-id-accessor/destroy` |
+| `writeRoleCustomSecretId`      | `POST /auth/approle/role/:role_name/custom-secret-id`           |
+| `login`                        | `POST /auth/approle/login`                                      |
+| `readRolePolicies`             | `GET /auth/approle/role/:role_name/policies`                    |
+| `writeRolePolicies`            | `POST /auth/approle/role/:role_name/policies`                   |
+| `deleteRolePolicies`           | `DELETE /auth/approle/role/:role_name/policies`                 |
+| `readRoleSecretIdNumUses`      | `GET /auth/approle/role/:role_name/secret-id-num-uses`          |
+| `writeRoleSecretIdNumUses`     | `POST /auth/approle/role/:role_name/secret-id-num-uses`         |
+| `deleteRoleSecretIdNumUses`    | `DELETE /auth/approle/role/:role_name/secret-id-num-uses`       |
+| `readRoleSecretIdTtl`          | `GET /auth/approle/role/:role_name/secret-id-ttl`               |
+| `writeRoleSecretIdTtl`         | `POST /auth/approle/role/:role_name/secret-id-ttl`              |
+| `deleteRoleSecretIdTtl`        | `DELETE /auth/approle/role/:role_name/secret-id-ttl`            |
+| `readRoleTokenTtl`             | `GET /auth/approle/role/:role_name/token-ttl`                   |
+| `writeRoleTokenTtl`            | `POST /auth/approle/role/:role_name/token-ttl`                  |
+| `deleteRoleTokenTtl`           | `DELETE /auth/approle/role/:role_name/token-ttl`                |
+| `readRoleTokenMaxTtl`          | `GET /auth/approle/role/:role_name/token-max-ttl`               |
+| `writeRoleTokenMaxTtl`         | `POST /auth/approle/role/:role_name/token-max-ttl`              |
+| `deleteRoleTokenMaxTtl`        | `DELETE /auth/approle/role/:role_name/token-max-ttl`            |
+| `readRoleBindSecretId`         | `GET /auth/approle/role/:role_name/bind-secret-id`              |
+| `writeRoleBindSecretId`        | `POST /auth/approle/role/:role_name/bind-secret-id`             |
+| `deleteRoleBindSecretId`       | `DELETE /auth/approle/role/:role_name/bind-secret-id`           |
+| `readRoleSecretIdBoundCidrs`   | `GET /auth/approle/role/:role_name/secret-id-bound-cidrs`       |
+| `writeRoleSecretIdBoundCidrs`  | `POST /auth/approle/role/:role_name/secret-id-bound-cidrs`      |
+| `deleteRoleSecretIdBoundCidrs` | `DELETE /auth/approle/role/:role_name/secret-id-bound-cidrs`    |
+| `readRoleTokenBoundCidrs`      | `GET /auth/approle/role/:role_name/token-bound-cidrs`           |
+| `writeRoleTokenBoundCidrs`     | `POST /auth/approle/role/:role_name/token-bound-cidrs`          |
+| `deleteRoleTokenBoundCidrs`    | `DELETE /auth/approle/role/:role_name/token-bound-cidrs`        |
+| `readRolePeriod`               | `GET /auth/approle/role/:role_name/period`                      |
+| `writeRolePeriod`              | `POST /auth/approle/role/:role_name/period`                     |
+| `deleteRolePeriod`             | `DELETE /auth/approle/role/:role_name/period`                   |
+| `writeTidySecretId`            | `POST /auth/approle/tidy/secret-id`                             |
+
+## auth/cert
+
+| Method        | Operation                       |
+| ------------- | ------------------------------- |
+| `writeCerts`  | `POST /auth/cert/certs/:name`   |
+| `readCerts`   | `GET /auth/cert/certs/:name`    |
+| `listCerts`   | `LIST /auth/cert/certs`         |
+| `deleteCerts` | `DELETE /auth/cert/certs/:name` |
+| `listCrls`    | `LIST /auth/cert/crls`          |
+| `writeCrls`   | `POST /auth/cert/crls/:name`    |
+| `readCrls`    | `GET /auth/cert/crls/:name`     |
+| `deleteCrls`  | `DELETE /auth/cert/crls/:name`  |
+| `writeConfig` | `POST /auth/cert/config`        |
+| `login`       | `POST /auth/cert/login`         |
+
+## auth/jwt
+
+| Method             | Operation                          |
+| ------------------ | ---------------------------------- |
+| `writeConfig`      | `POST /auth/jwt/config`            |
+| `readConfig`       | `GET /auth/jwt/config`             |
+| `writeRole`        | `POST /auth/jwt/role/:name`        |
+| `readRole`         | `GET /auth/jwt/role/:name`         |
+| `listRole`         | `LIST /auth/jwt/role`              |
+| `deleteRole`       | `DELETE /auth/jwt/role/:name`      |
+| `writeOidcAuthUrl` | `POST /auth/jwt/oidc/auth_url`     |
+| `readOidcCallback` | `GET /auth/jwt/oidc/callback`      |
+| `readOidcPoll`     | `GET /auth/jwt/oidc/poll`          |
+| `login`            | `POST /auth/jwt/login`             |
+| `listCelRole`      | `LIST /auth/jwt/cel/roles`         |
+| `readCelRole`      | `GET /auth/jwt/cel/roles/:name`    |
+| `writeCelRole`     | `POST /auth/jwt/cel/roles/:name`   |
+| `patchCelRole`     | `PATCH /auth/jwt/cel/roles/:name`  |
+| `deleteCelRole`    | `DELETE /auth/jwt/cel/roles/:name` |
+| `celLogin`         | `POST /auth/jwt/cel/login`         |
+
+## auth/kerberos
+
+| Method            | Operation                            |
+| ----------------- | ------------------------------------ |
+| `writeConfig`     | `POST /auth/kerberos/config`         |
+| `readConfig`      | `GET /auth/kerberos/config`          |
+| `writeConfigLdap` | `POST /auth/kerberos/config/ldap`    |
+| `readConfigLdap`  | `GET /auth/kerberos/config/ldap`     |
+| `listGroups`      | `LIST /auth/kerberos/groups`         |
+| `readGroups`      | `GET /auth/kerberos/groups/:name`    |
+| `writeGroups`     | `POST /auth/kerberos/groups/:name`   |
+| `deleteGroups`    | `DELETE /auth/kerberos/groups/:name` |
+| `login`           | `POST /auth/kerberos/login`          |
+
+## auth/kubernetes
+
+| Method           | Operation                            |
+| ---------------- | ------------------------------------ |
+| `writeConfig`    | `POST /auth/kubernetes/config`       |
+| `readConfig`     | `GET /auth/kubernetes/config`        |
+| `writeRole`      | `POST /auth/kubernetes/role/:name`   |
+| `readRole`       | `GET /auth/kubernetes/role/:name`    |
+| `listRole`       | `LIST /auth/kubernetes/role`         |
+| `listRoleViaGet` | `GET /auth/kubernetes/role`          |
+| `deleteRole`     | `DELETE /auth/kubernetes/role/:role` |
+| `login`          | `POST /auth/kubernetes/login`        |
+
+## auth/ldap
+
+| Method         | Operation                           |
+| -------------- | ----------------------------------- |
+| `writeConfig`  | `POST /auth/ldap/config`            |
+| `readConfig`   | `GET /auth/ldap/config`             |
+| `listGroups`   | `LIST /auth/ldap/groups`            |
+| `readGroups`   | `GET /auth/ldap/groups/:name`       |
+| `writeGroups`  | `POST /auth/ldap/groups/:name`      |
+| `deleteGroups` | `DELETE /auth/ldap/groups/:name`    |
+| `listUsers`    | `LIST /auth/ldap/users`             |
+| `readUsers`    | `GET /auth/ldap/users/:username`    |
+| `writeUsers`   | `POST /auth/ldap/users/:username`   |
+| `deleteUsers`  | `DELETE /auth/ldap/users/:username` |
+| `login`        | `POST /auth/ldap/login/:username`   |
+
+## auth/radius
+
+| Method            | Operation                             |
+| ----------------- | ------------------------------------- |
+| `writeConfig`     | `POST /auth/radius/config`            |
+| `writeUsers`      | `POST /auth/radius/users/:username`   |
+| `readUsers`       | `GET /auth/radius/users/:username`    |
+| `deleteUsers`     | `DELETE /auth/radius/users/:username` |
+| `listUsers`       | `LIST /auth/radius/users`             |
+| `login`           | `POST /auth/radius/login`             |
+| `loginByUsername` | `POST /auth/radius/login/:username`   |
+
+## auth/userpass
+
+| Method               | Operation                                      |
+| -------------------- | ---------------------------------------------- |
+| `writeUsers`         | `POST /auth/userpass/users/:username`          |
+| `readUsers`          | `GET /auth/userpass/users/:username`           |
+| `deleteUsers`        | `DELETE /auth/userpass/users/:username`        |
+| `writeUsersPassword` | `POST /auth/userpass/users/:username/password` |
+| `writeUsersPolicies` | `POST /auth/userpass/users/:username/policies` |
+| `listUsers`          | `LIST /auth/userpass/users`                    |
+| `login`              | `POST /auth/userpass/login/:username`          |
+
+## identity/entities
+
+| Method                    | Operation                              |
+| ------------------------- | -------------------------------------- |
+| `writeEntityAlias`        | `POST /identity/entity-alias`          |
+| `readEntityAliasId`       | `GET /identity/entity-alias/id/:id`    |
+| `writeEntityAliasId`      | `POST /identity/entity-alias/id/:id`   |
+| `deleteEntityAliasId`     | `DELETE /identity/entity-alias/id/:id` |
+| `listEntityAliasId`       | `LIST /identity/entity-alias/id`       |
+| `listEntityAliasIdViaGet` | `GET /identity/entity-alias/id`        |
+| `writeEntity`             | `POST /identity/entity`                |
+| `readEntityId`            | `GET /identity/entity/id/:id`          |
+| `writeEntityId`           | `POST /identity/entity/id/:id`         |
+| `deleteEntityId`          | `DELETE /identity/entity/id/:id`       |
+| `entityBatchDelete`       | `POST /identity/entity/batch-delete`   |
+| `listEntityId`            | `LIST /identity/entity/id`             |
+| `listEntityIdViaGet`      | `GET /identity/entity/id`              |
+| `writeEntityName`         | `POST /identity/entity/name/:name`     |
+| `readEntityName`          | `GET /identity/entity/name/:name`      |
+| `deleteEntityName`        | `DELETE /identity/entity/name/:name`   |
+| `listEntityName`          | `LIST /identity/entity/name`           |
+| `listEntityNameViaGet`    | `GET /identity/entity/name`            |
+| `entityMerge`             | `POST /identity/entity/merge`          |
+| `writeGroupAlias`         | `POST /identity/group-alias`           |
+| `writeGroupAliasId`       | `POST /identity/group-alias/id/:id`    |
+| `readGroupAliasId`        | `GET /identity/group-alias/id/:id`     |
+| `deleteGroupAliasId`      | `DELETE /identity/group-alias/id/:id`  |
+| `listGroupAliasId`        | `LIST /identity/group-alias/id`        |
+| `listGroupAliasIdViaGet`  | `GET /identity/group-alias/id`         |
+| `writeGroup`              | `POST /identity/group`                 |
+| `readGroupId`             | `GET /identity/group/id/:id`           |
+| `writeGroupId`            | `POST /identity/group/id/:id`          |
+| `deleteGroupId`           | `DELETE /identity/group/id/:id`        |
+| `listGroupId`             | `LIST /identity/group/id`              |
+| `listGroupIdViaGet`       | `GET /identity/group/id`               |
+| `writeGroupName`          | `POST /identity/group/name/:name`      |
+| `readGroupName`           | `GET /identity/group/name/:name`       |
+| `deleteGroupName`         | `DELETE /identity/group/name/:name`    |
+| `listGroupName`           | `LIST /identity/group/name`            |
+| `listGroupNameViaGet`     | `GET /identity/group/name`             |
+| `writeLookupEntity`       | `POST /identity/lookup/entity`         |
+| `writeLookupGroup`        | `POST /identity/lookup/group`          |
+
+## identity/mfa
+
+| Method                    | Operation                                       |
+| ------------------------- | ----------------------------------------------- |
+| `writeMethodDuo`          | `POST /identity/mfa/method/duo/:method_id`      |
+| `readMethodDuo`           | `GET /identity/mfa/method/duo/:id`              |
+| `deleteMethodDuo`         | `DELETE /identity/mfa/method/duo/:id`           |
+| `listMethodDuo`           | `LIST /identity/mfa/method/duo`                 |
+| `writeLoginEnforcement`   | `POST /identity/mfa/login-enforcement/:name`    |
+| `readLoginEnforcement`    | `GET /identity/mfa/login-enforcement/:name`     |
+| `deleteLoginEnforcement`  | `DELETE /identity/mfa/login-enforcement/:name`  |
+| `listLoginEnforcement`    | `LIST /identity/mfa/login-enforcement`          |
+| `writeMethodOkta`         | `POST /identity/mfa/method/okta/:method_id`     |
+| `readMethodOkta`          | `GET /identity/mfa/method/okta/:id`             |
+| `deleteMethodOkta`        | `DELETE /identity/mfa/method/okta/:id`          |
+| `listMethodOkta`          | `LIST /identity/mfa/method/okta`                |
+| `writeMethodPingid`       | `POST /identity/mfa/method/pingid/:method_id`   |
+| `readMethodPingid`        | `GET /identity/mfa/method/pingid/:id`           |
+| `deleteMethodPingid`      | `DELETE /identity/mfa/method/pingid/:id`        |
+| `listMethodPingid`        | `LIST /identity/mfa/method/pingid`              |
+| `writeMethodTotp`         | `POST /identity/mfa/method/totp/:method_id`     |
+| `readMethodTotp`          | `GET /identity/mfa/method/totp/:id`             |
+| `deleteMethodTotp`        | `DELETE /identity/mfa/method/totp/:id`          |
+| `listMethodTotp`          | `LIST /identity/mfa/method/totp`                |
+| `methodTotpGenerate`      | `POST /identity/mfa/method/totp/generate`       |
+| `methodTotpAdminGenerate` | `POST /identity/mfa/method/totp/admin-generate` |
+| `methodTotpAdminDestroy`  | `POST /identity/mfa/method/totp/admin-destroy`  |
+
+## identity/oidc
+
+| Method                                     | Operation                                                            |
+| ------------------------------------------ | -------------------------------------------------------------------- |
+| `writeProvider`                            | `POST /identity/oidc/provider/:name`                                 |
+| `readProvider`                             | `GET /identity/oidc/provider/:name`                                  |
+| `listProvider`                             | `LIST /identity/oidc/provider`                                       |
+| `deleteProvider`                           | `DELETE /identity/oidc/provider/:name`                               |
+| `writeScope`                               | `POST /identity/oidc/scope/:name`                                    |
+| `readScope`                                | `GET /identity/oidc/scope/:name`                                     |
+| `listScope`                                | `LIST /identity/oidc/scope`                                          |
+| `deleteScope`                              | `DELETE /identity/oidc/scope/:name`                                  |
+| `writeClient`                              | `POST /identity/oidc/client/:name`                                   |
+| `readClient`                               | `GET /identity/oidc/client/:name`                                    |
+| `listClient`                               | `LIST /identity/oidc/client`                                         |
+| `deleteClient`                             | `DELETE /identity/oidc/client/:name`                                 |
+| `writeAssignment`                          | `POST /identity/oidc/assignment/:name`                               |
+| `readAssignment`                           | `GET /identity/oidc/assignment/:name`                                |
+| `listAssignment`                           | `LIST /identity/oidc/assignment`                                     |
+| `deleteAssignment`                         | `DELETE /identity/oidc/assignment/:name`                             |
+| `readProviderWellKnownOpenidConfiguration` | `GET /identity/oidc/provider/:name/.well-known/openid-configuration` |
+| `readProviderWellKnownKeys`                | `GET /identity/oidc/provider/:name/.well-known/keys`                 |
+| `readProviderAuthorize`                    | `GET /identity/oidc/provider/:name/authorize`                        |
+| `providerAuthorize`                        | `POST /identity/oidc/provider/:name/authorize`                       |
+| `writeProviderToken`                       | `POST /identity/oidc/provider/:name/token`                           |
+| `providerUserinfo`                         | `POST /identity/oidc/provider/:name/userinfo`                        |
+| `writeConfig`                              | `POST /identity/oidc/config`                                         |
+| `readConfig`                               | `GET /identity/oidc/config`                                          |
+| `writeKey`                                 | `POST /identity/oidc/key/:name`                                      |
+| `readKey`                                  | `GET /identity/oidc/key/:name`                                       |
+| `deleteKey`                                | `DELETE /identity/oidc/key/:name`                                    |
+| `listKey`                                  | `LIST /identity/oidc/key`                                            |
+| `keyRotate`                                | `POST /identity/oidc/key/:name/rotate`                               |
+| `writeRole`                                | `POST /identity/oidc/role/:name`                                     |
+| `readRole`                                 | `GET /identity/oidc/role/:name`                                      |
+| `deleteRole`                               | `DELETE /identity/oidc/role/:name`                                   |
+| `listRole`                                 | `LIST /identity/oidc/role`                                           |
+| `readToken`                                | `GET /identity/oidc/token/:name`                                     |
+| `introspect`                               | `POST /identity/oidc/introspect`                                     |
+| `readWellKnownOpenidConfiguration`         | `GET /identity/oidc/.well-known/openid-configuration`                |
 
 ## kv
 
@@ -500,118 +590,133 @@ by tools/generate.ts.
 | `patchMetadata`        | `PATCH /:secret-mount-path/metadata/:path`         |
 | `deleteMetadata`       | `DELETE /:secret-mount-path/metadata/:path`        |
 
-## pki
+## pki/roles
 
-| Method                             | Operation                                                 |
-| ---------------------------------- | --------------------------------------------------------- |
-| `readAcmeDirectory`                | `ACME /pki/acme/directory`                                |
-| `readIssuerAcmeDirectory`          | `ACME /pki/issuer/:issuer_ref/acme/directory`             |
-| `readRolesAcmeDirectory`           | `ACME /pki/roles/:role/acme/directory`                    |
-| `readIssuerRolesAcmeDirectory`     | `ACME /pki/issuer/:issuer_ref/roles/:role/acme/directory` |
-| `acmeNewEab`                       | `POST /pki/acme/new-eab`                                  |
-| `issuerAcmeNewEab`                 | `POST /pki/issuer/:issuer_ref/acme/new-eab`               |
-| `rolesAcmeNewEab`                  | `POST /pki/roles/:role/acme/new-eab`                      |
-| `issuerRolesAcmeNewEab`            | `POST /pki/issuer/:issuer_ref/roles/:role/acme/new-eab`   |
-| `listEab`                          | `LIST /pki/eab`                                           |
-| `deleteEab`                        | `DELETE /pki/eab/:key_id`                                 |
-| `readConfigAcme`                   | `GET /pki/config/acme`                                    |
-| `writeConfigAcme`                  | `POST /pki/config/acme`                                   |
-| `listRoles`                        | `LIST /pki/roles`                                         |
-| `readRoles`                        | `GET /pki/roles/:name`                                    |
-| `issue`                            | `POST /pki/issue/:name`                                   |
-| `issuerIssue`                      | `POST /pki/issuer/:issuer_ref/issue/:name`                |
-| `sign`                             | `POST /pki/sign/:name`                                    |
-| `issuerSign`                       | `POST /pki/issuer/:issuer_ref/sign/:name`                 |
-| `rootSignIntermediate`             | `POST /pki/root/sign-intermediate`                        |
-| `issuerSignIntermediate`           | `POST /pki/issuer/:issuer_ref/sign-intermediate`          |
-| `rootSignSelfIssued`               | `POST /pki/root/sign-self-issued`                         |
-| `issuerSignSelfIssued`             | `POST /pki/issuer/:issuer_ref/sign-self-issued`           |
-| `signVerbatim`                     | `POST /pki/sign-verbatim(/:name)`                         |
-| `issuerSignVerbatim`               | `POST /pki/issuer/:issuer_ref/sign-verbatim(/:name)`      |
-| `revoke`                           | `POST /pki/revoke`                                        |
-| `revokeWithKey`                    | `POST /pki/revoke-with-key`                               |
-| `listCertsRevoked`                 | `LIST /certs/revoked`                                     |
-| `listCertsRevocationQueue`         | `LIST /certs/revocation-queue`                            |
-| `listCelRoles`                     | `LIST /pki/cel/roles`                                     |
-| `readCelRoles`                     | `GET /pki/cel/roles/:name`                                |
-| `celIssue`                         | `POST /pki/cel/issue/:name`                               |
-| `celSign`                          | `POST /pki/cel/sign/:name`                                |
-| `listIssuers`                      | `LIST /pki/issuers`                                       |
-| `readCertCa`                       | `GET /pki/cert/ca`                                        |
-| `readCa`                           | `GET /pki/ca`                                             |
-| `readCaPem`                        | `GET /pki/ca/pem`                                         |
-| `readIssuerJson`                   | `GET /pki/issuer/:issuer_ref/json`                        |
-| `readIssuerDer`                    | `GET /pki/issuer/:issuer_ref/der`                         |
-| `readIssuerPem`                    | `GET /pki/issuer/:issuer_ref/pem`                         |
-| `readCaChain`                      | `GET /pki/ca_chain`                                       |
-| `readCertCaChain`                  | `GET /pki/cert/ca_chain`                                  |
-| `readCertCrl`                      | `GET /pki/cert/crl`                                       |
-| `readCrl`                          | `GET /pki/crl`                                            |
-| `readCrlPem`                       | `GET /pki/crl/pem`                                        |
-| `readCertDeltaCrl`                 | `GET /pki/cert/delta-crl`                                 |
-| `readCrlDelta`                     | `GET /pki/crl/delta`                                      |
-| `readCrlDeltaPem`                  | `GET /pki/crl/delta/pem`                                  |
-| `readIssuerCrl`                    | `GET /pki/issuer/:issuer_ref/crl`                         |
-| `readIssuerCrlDer`                 | `GET /pki/issuer/:issuer_ref/crl/der`                     |
-| `readIssuerCrlPem`                 | `GET /pki/issuer/:issuer_ref/crl/pem`                     |
-| `readIssuerCrlDelta`               | `GET /pki/issuer/:issuer_ref/crl/delta`                   |
-| `readIssuerCrlDeltaDer`            | `GET /pki/issuer/:issuer_ref/crl/delta/der`               |
-| `readIssuerCrlDeltaPem`            | `GET /pki/issuer/:issuer_ref/crl/delta/pem`               |
-| `readOcsp`                         | `GET /pki/ocsp/<base 64+URL encoded ocsp DER request>`    |
-| `writeOcsp`                        | `POST /pki/ocsp`                                          |
-| `listCerts`                        | `LIST /pki/certs`                                         |
-| `listCertsDetailed`                | `LIST /pki/certs/detailed`                                |
-| `readCert`                         | `GET /pki/cert/:serial`                                   |
-| `readCertRaw`                      | `GET /pki/cert/:serial/raw`                               |
-| `readCertRawPem`                   | `GET /pki/cert/:serial/raw/pem`                           |
-| `listKeys`                         | `LIST /pki/keys`                                          |
-| `keysGenerate`                     | `POST /pki/keys/generate/:type`                           |
-| `rootGenerate`                     | `POST /pki/root/generate/:type`                           |
-| `writeIssuersGenerateRoot`         | `POST /pki/issuers/generate/root/:type`                   |
-| `rootRotate`                       | `POST /pki/root/rotate/:type`                             |
-| `intermediateGenerate`             | `POST /pki/intermediate/generate/:type`                   |
-| `writeIssuersGenerateIntermediate` | `POST /pki/issuers/generate/intermediate/:type`           |
-| `intermediateCrossSign`            | `POST /pki/intermediate/cross-sign`                       |
-| `writeConfigCa`                    | `POST /pki/config/ca`                                     |
-| `writeIssuersImportBundle`         | `POST /pki/issuers/import/bundle`                         |
-| `writeIssuersImportCert`           | `POST /pki/issuers/import/cert`                           |
-| `intermediateSetSigned`            | `POST /pki/intermediate/set-signed`                       |
-| `readIssuer`                       | `GET /pki/issuer/:issuer_ref`                             |
-| `writeIssuer`                      | `POST /pki/issuer/:issuer_ref`                            |
-| `patchIssuer`                      | `PATCH /pki/issuer/:issuer_ref`                           |
-| `issuerRevoke`                     | `POST /pki/issuer/:issuer_ref/revoke`                     |
-| `deleteIssuer`                     | `DELETE /pki/issuer/:issuer_ref`                          |
-| `keysImport`                       | `POST /pki/keys/import`                                   |
-| `readKey`                          | `GET /pki/key/:key_ref`                                   |
-| `writeKey`                         | `POST /pki/key/:key_ref`                                  |
-| `deleteKey`                        | `DELETE /pki/key/:key_ref`                                |
-| `deleteRoot`                       | `DELETE /pki/root`                                        |
-| `writeRoles`                       | `POST /pki/roles/:name`                                   |
-| `patchRoles`                       | `PATCH /pki/roles/:name`                                  |
-| `deleteRoles`                      | `DELETE /pki/roles/:name`                                 |
-| `readConfigUrls`                   | `GET /pki/config/urls`                                    |
-| `writeConfigUrls`                  | `POST /pki/config/urls`                                   |
-| `readConfigIssuers`                | `GET /pki/config/issuers`                                 |
-| `writeConfigIssuers`               | `POST /pki/config/issuers`                                |
-| `rootReplace`                      | `POST /pki/root/replace`                                  |
-| `readConfigKeys`                   | `GET /pki/config/keys`                                    |
-| `writeConfigKeys`                  | `POST /pki/config/keys`                                   |
-| `readConfigCluster`                | `GET /pki/config/cluster`                                 |
-| `writeConfigCluster`               | `POST /pki/config/cluster`                                |
-| `readConfigCrl`                    | `GET /pki/config/crl`                                     |
-| `writeConfigCrl`                   | `POST /pki/config/crl`                                    |
-| `rotateCrl`                        | `GET /pki/crl/rotate`                                     |
-| `rotateDeltaCrl`                   | `GET /pki/crl/rotate-delta`                               |
-| `issuerResignCrls`                 | `POST /pki/issuer/:issuer_ref/resign-crls`                |
-| `issuerSignRevocationList`         | `POST /pki/issuer/:issuer_ref/sign-revocation-list`       |
-| `tidy`                             | `POST /pki/tidy`                                          |
-| `readConfigAutoTidy`               | `GET /pki/config/auto-tidy`                               |
-| `writeConfigAutoTidy`              | `POST /pki/config/auto-tidy`                              |
-| `readTidyStatus`                   | `GET /pki/tidy-status`                                    |
-| `tidyCancel`                       | `POST /pki/tidy-cancel`                                   |
-| `writeCelRoles`                    | `POST /pki/cel/roles/:name`                               |
-| `patchCelRoles`                    | `PATCH /pki/cel/roles/:name`                              |
-| `deleteCelRoles`                   | `DELETE /pki/cel/roles/:name`                             |
+| Method                | Operation                     |
+| --------------------- | ----------------------------- |
+| `readConfigAcme`      | `GET /pki/config/acme`        |
+| `writeConfigAcme`     | `POST /pki/config/acme`       |
+| `listRoles`           | `LIST /pki/roles`             |
+| `readRoles`           | `GET /pki/roles/:name`        |
+| `listCelRoles`        | `LIST /pki/cel/roles`         |
+| `readCelRoles`        | `GET /pki/cel/roles/:name`    |
+| `writeRoles`          | `POST /pki/roles/:name`       |
+| `patchRoles`          | `PATCH /pki/roles/:name`      |
+| `deleteRoles`         | `DELETE /pki/roles/:name`     |
+| `readConfigUrls`      | `GET /pki/config/urls`        |
+| `writeConfigUrls`     | `POST /pki/config/urls`       |
+| `readConfigIssuers`   | `GET /pki/config/issuers`     |
+| `writeConfigIssuers`  | `POST /pki/config/issuers`    |
+| `readConfigKeys`      | `GET /pki/config/keys`        |
+| `writeConfigKeys`     | `POST /pki/config/keys`       |
+| `readConfigCluster`   | `GET /pki/config/cluster`     |
+| `writeConfigCluster`  | `POST /pki/config/cluster`    |
+| `readConfigCrl`       | `GET /pki/config/crl`         |
+| `writeConfigCrl`      | `POST /pki/config/crl`        |
+| `tidy`                | `POST /pki/tidy`              |
+| `readConfigAutoTidy`  | `GET /pki/config/auto-tidy`   |
+| `writeConfigAutoTidy` | `POST /pki/config/auto-tidy`  |
+| `readTidyStatus`      | `GET /pki/tidy-status`        |
+| `tidyCancel`          | `POST /pki/tidy-cancel`       |
+| `writeCelRoles`       | `POST /pki/cel/roles/:name`   |
+| `patchCelRoles`       | `PATCH /pki/cel/roles/:name`  |
+| `deleteCelRoles`      | `DELETE /pki/cel/roles/:name` |
+
+## pki/revocation
+
+| Method                     | Operation                                              |
+| -------------------------- | ------------------------------------------------------ |
+| `revoke`                   | `POST /pki/revoke`                                     |
+| `revokeWithKey`            | `POST /pki/revoke-with-key`                            |
+| `listCertsRevoked`         | `LIST /certs/revoked`                                  |
+| `listCertsRevocationQueue` | `LIST /certs/revocation-queue`                         |
+| `readCertCrl`              | `GET /pki/cert/crl`                                    |
+| `readCrl`                  | `GET /pki/crl`                                         |
+| `readCrlPem`               | `GET /pki/crl/pem`                                     |
+| `readCertDeltaCrl`         | `GET /pki/cert/delta-crl`                              |
+| `readCrlDelta`             | `GET /pki/crl/delta`                                   |
+| `readCrlDeltaPem`          | `GET /pki/crl/delta/pem`                               |
+| `readIssuerCrl`            | `GET /pki/issuer/:issuer_ref/crl`                      |
+| `readIssuerCrlDer`         | `GET /pki/issuer/:issuer_ref/crl/der`                  |
+| `readIssuerCrlPem`         | `GET /pki/issuer/:issuer_ref/crl/pem`                  |
+| `readIssuerCrlDelta`       | `GET /pki/issuer/:issuer_ref/crl/delta`                |
+| `readIssuerCrlDeltaDer`    | `GET /pki/issuer/:issuer_ref/crl/delta/der`            |
+| `readIssuerCrlDeltaPem`    | `GET /pki/issuer/:issuer_ref/crl/delta/pem`            |
+| `readOcsp`                 | `GET /pki/ocsp/<base 64+URL encoded ocsp DER request>` |
+| `writeOcsp`                | `POST /pki/ocsp`                                       |
+| `rotateCrl`                | `GET /pki/crl/rotate`                                  |
+| `rotateDeltaCrl`           | `GET /pki/crl/rotate-delta`                            |
+| `issuerResignCrls`         | `POST /pki/issuer/:issuer_ref/resign-crls`             |
+| `issuerSignRevocationList` | `POST /pki/issuer/:issuer_ref/sign-revocation-list`    |
+
+## pki/certificates
+
+| Method                         | Operation                                                 |
+| ------------------------------ | --------------------------------------------------------- |
+| `readAcmeDirectory`            | `ACME /pki/acme/directory`                                |
+| `readIssuerAcmeDirectory`      | `ACME /pki/issuer/:issuer_ref/acme/directory`             |
+| `readRolesAcmeDirectory`       | `ACME /pki/roles/:role/acme/directory`                    |
+| `readIssuerRolesAcmeDirectory` | `ACME /pki/issuer/:issuer_ref/roles/:role/acme/directory` |
+| `acmeNewEab`                   | `POST /pki/acme/new-eab`                                  |
+| `issuerAcmeNewEab`             | `POST /pki/issuer/:issuer_ref/acme/new-eab`               |
+| `rolesAcmeNewEab`              | `POST /pki/roles/:role/acme/new-eab`                      |
+| `issuerRolesAcmeNewEab`        | `POST /pki/issuer/:issuer_ref/roles/:role/acme/new-eab`   |
+| `listEab`                      | `LIST /pki/eab`                                           |
+| `deleteEab`                    | `DELETE /pki/eab/:key_id`                                 |
+| `issue`                        | `POST /pki/issue/:name`                                   |
+| `issuerIssue`                  | `POST /pki/issuer/:issuer_ref/issue/:name`                |
+| `sign`                         | `POST /pki/sign/:name`                                    |
+| `issuerSign`                   | `POST /pki/issuer/:issuer_ref/sign/:name`                 |
+| `rootSignIntermediate`         | `POST /pki/root/sign-intermediate`                        |
+| `issuerSignIntermediate`       | `POST /pki/issuer/:issuer_ref/sign-intermediate`          |
+| `rootSignSelfIssued`           | `POST /pki/root/sign-self-issued`                         |
+| `issuerSignSelfIssued`         | `POST /pki/issuer/:issuer_ref/sign-self-issued`           |
+| `signVerbatim`                 | `POST /pki/sign-verbatim(/:name)`                         |
+| `issuerSignVerbatim`           | `POST /pki/issuer/:issuer_ref/sign-verbatim(/:name)`      |
+| `celIssue`                     | `POST /pki/cel/issue/:name`                               |
+| `celSign`                      | `POST /pki/cel/sign/:name`                                |
+| `readCertCa`                   | `GET /pki/cert/ca`                                        |
+| `readCertCaChain`              | `GET /pki/cert/ca_chain`                                  |
+| `listCerts`                    | `LIST /pki/certs`                                         |
+| `listCertsDetailed`            | `LIST /pki/certs/detailed`                                |
+| `readCert`                     | `GET /pki/cert/:serial`                                   |
+| `readCertRaw`                  | `GET /pki/cert/:serial/raw`                               |
+| `readCertRawPem`               | `GET /pki/cert/:serial/raw/pem`                           |
+
+## pki/issuers
+
+| Method                             | Operation                                       |
+| ---------------------------------- | ----------------------------------------------- |
+| `listIssuers`                      | `LIST /pki/issuers`                             |
+| `readCa`                           | `GET /pki/ca`                                   |
+| `readCaPem`                        | `GET /pki/ca/pem`                               |
+| `readIssuerJson`                   | `GET /pki/issuer/:issuer_ref/json`              |
+| `readIssuerDer`                    | `GET /pki/issuer/:issuer_ref/der`               |
+| `readIssuerPem`                    | `GET /pki/issuer/:issuer_ref/pem`               |
+| `readCaChain`                      | `GET /pki/ca_chain`                             |
+| `listKeys`                         | `LIST /pki/keys`                                |
+| `keysGenerate`                     | `POST /pki/keys/generate/:type`                 |
+| `rootGenerate`                     | `POST /pki/root/generate/:type`                 |
+| `writeIssuersGenerateRoot`         | `POST /pki/issuers/generate/root/:type`         |
+| `rootRotate`                       | `POST /pki/root/rotate/:type`                   |
+| `intermediateGenerate`             | `POST /pki/intermediate/generate/:type`         |
+| `writeIssuersGenerateIntermediate` | `POST /pki/issuers/generate/intermediate/:type` |
+| `intermediateCrossSign`            | `POST /pki/intermediate/cross-sign`             |
+| `writeConfigCa`                    | `POST /pki/config/ca`                           |
+| `writeIssuersImportBundle`         | `POST /pki/issuers/import/bundle`               |
+| `writeIssuersImportCert`           | `POST /pki/issuers/import/cert`                 |
+| `intermediateSetSigned`            | `POST /pki/intermediate/set-signed`             |
+| `readIssuer`                       | `GET /pki/issuer/:issuer_ref`                   |
+| `writeIssuer`                      | `POST /pki/issuer/:issuer_ref`                  |
+| `patchIssuer`                      | `PATCH /pki/issuer/:issuer_ref`                 |
+| `issuerRevoke`                     | `POST /pki/issuer/:issuer_ref/revoke`           |
+| `deleteIssuer`                     | `DELETE /pki/issuer/:issuer_ref`                |
+| `keysImport`                       | `POST /pki/keys/import`                         |
+| `readKey`                          | `GET /pki/key/:key_ref`                         |
+| `writeKey`                         | `POST /pki/key/:key_ref`                        |
+| `deleteKey`                        | `DELETE /pki/key/:key_ref`                      |
+| `deleteRoot`                       | `DELETE /pki/root`                              |
+| `rootReplace`                      | `POST /pki/root/replace`                        |
 
 ## transit
 

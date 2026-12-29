@@ -22,26 +22,119 @@ interface Type {
   summary: string;
   /** Its engine's documented mount, which becomes the argument mount. */
   mount?: string;
+  /** The paths it holds, when its page does not say that. */
+  holds?: RegExp;
+  /** How many parts of a path its own name says already; one by default. */
+  prefix?: number;
 }
 
 const TYPES: Record<string, Type> = {
-  system: {
+  "system/cluster": {
     summary:
-      "the server itself: mounts, policies, namespaces, leases, audit, quotas, plugins, raft, seal, rekey, rotation, wrapping, workflows and diagnosis",
+      "the servers themselves: initialising, sealing, health, the leader and raft storage",
+    holds:
+      /^\/sys\/(init|seal|seal-status|unseal|health|leader|ha-status|step-down|storage\/.*)$/,
   },
-  auth: {
+  "system/keys": {
     summary:
-      "login methods and tokens: token, approle, cert, jwt and OIDC, kerberos, kubernetes, ldap, radius and userpass",
+      "the server's own keys: rekeying, rotation, and new root and recovery tokens",
+    holds: /^\/sys\/(generate-|rekey|rotate|rotation|key-status|decode-token)/,
   },
-  identity: {
+  "system/external-keys": {
+    summary: "keys that another system holds, and who may use them",
+    holds: /^\/sys\/external-keys/,
+    prefix: 2,
+  },
+  "system/mounts": {
+    summary: "engines, login methods, plugins and audit devices",
+    holds: /^\/sys\/(mounts|auth|remount|plugins|audit|audit-hash)(\/|$)/,
+  },
+  "system/access": {
     summary:
-      "entities, groups, their aliases, MFA, identity tokens and the OIDC provider",
+      "who may do what: policies, capabilities, namespaces, locked users and control groups",
+    holds:
+      /^\/sys\/(polic|capabilities|namespaces|locked-users|mfa|control-group)/,
+  },
+  "system/leases": {
+    summary: "leases and wrapped answers",
+    holds: /^\/sys\/(leases|wrapping)/,
+  },
+  "system/workflows": {
+    summary: "workflows, which run several requests as one",
+    holds: /^\/sys\/workflows/,
+    prefix: 2,
+  },
+  "system/settings": {
+    summary:
+      "the server's settings: quotas, loggers, CORS and headers, raw storage, and its tools",
+    holds: /^\/sys\/(config|quotas|loggers|raw|tools)(\/|$)/,
+  },
+  "system/diagnosis": {
+    summary:
+      "what a server is doing: metrics, logs, profiles, counters and requests",
+    holds:
+      /^\/sys\/(pprof|metrics|monitor|host-info|in-flight-req|version-history|internal)/,
+  },
+  "auth/token": {
+    summary: "tokens and the roles for them",
+    holds: /^\/auth\/token\//,
+    prefix: 2,
+  },
+  ...Object.fromEntries(
+    [
+      ["approle", "the AppRole login: roles, role ids and secret ids"],
+      ["cert", "the login with a TLS certificate"],
+      ["jwt", "the JWT and OIDC login"],
+      ["kerberos", "the Kerberos login"],
+      ["kubernetes", "the login with a Kubernetes service account"],
+      ["ldap", "the LDAP login"],
+      ["radius", "the RADIUS login"],
+      ["userpass", "the login with a user name and password"],
+    ].map(([method, summary]) => ["auth/" + method, {
+      summary,
+      holds: new RegExp(`^/auth/${method}/`),
+      prefix: 2,
+    }]),
+  ),
+  "identity/entities": {
+    summary: "entities, groups and their aliases",
+    holds: /^\/identity\/(entity|group|lookup)/,
+  },
+  "identity/mfa": {
+    summary: "second factors, and which logins ask for them",
+    holds: /^\/identity\/mfa\//,
+    prefix: 2,
+  },
+  "identity/oidc": {
+    summary: "identity tokens and the OIDC provider",
+    holds: /^\/identity\/oidc\//,
+    prefix: 2,
   },
   kv: { summary: "key-value stores of version 1 and 2" },
-  pki: {
+  "pki/roles": {
     summary:
-      "a certificate authority: issuers, keys, roles, certificates, revocation lists, ACME and tidying",
+      "a certificate authority's roles and settings, and the tidying of its store",
     mount: "pki",
+    holds: /^\/pki\/(roles(\/:name)?|cel\/roles.*|config\/(?!ca$).*|tidy.*)$/,
+  },
+  "pki/revocation": {
+    summary: "revoked certificates: revoking, revocation lists and OCSP",
+    mount: "pki",
+    holds:
+      /\/(revoke-with-key|revoked|revocation-queue|crl|delta-crl|ocsp)(\/|$)|\/pki\/revoke$|crls$|revocation-list$/,
+  },
+  "pki/certificates": {
+    summary:
+      "certificates: issuing, signing, reading and listing them, and ACME",
+    mount: "pki",
+    holds:
+      /\/(issue|sign|sign-verbatim|acme|eab|certs|(?<!import\/)cert)(\/|\(|$)|sign-(intermediate|self-issued)$/,
+  },
+  "pki/issuers": {
+    summary: "a certificate authority's issuers and keys",
+    mount: "pki",
+    holds:
+      /^\/pki\/(issuers?|root|intermediate|keys?|ca|ca_chain|config\/ca)(\/|$)/,
   },
   transit: {
     summary:
@@ -78,12 +171,16 @@ const TYPES: Record<string, Type> = {
   cubbyhole: { summary: "the private store of one token" },
 };
 
-/** The type an operation belongs to. */
+/** The type an operation belongs to: the first that holds its path. */
 function typeOf(op: Documented): string {
   const [area, second] = op.page.split("/");
-  if (area === "system") return "system";
-  if (area === "auth") return "auth";
-  return second === "databases" ? "database" : second === "kv" ? "kv" : second;
+  const name = second === "databases" ? "database" : second;
+  if (area !== "system" && name in TYPES && area !== "auth") return name;
+  const found = Object.entries(TYPES).find(([, { holds }]) =>
+    holds?.test(op.path)
+  );
+  if (!found) throw new Error(`${op.verb} ${op.path} has no type`);
+  return found[0];
 }
 
 const camel = (words: string[]) =>
@@ -97,7 +194,7 @@ const camel = (words: string[]) =>
 
 /** Last words of a path that say what to do, so that no verb is needed. */
 const ACTIONS = new Set(
-  ("login delete lookup renew revoke renew-self revoke-self lookup-self renew-accessor revoke-accessor lookup-accessor revoke-orphan " +
+  ("login create create-orphan delete lookup renew revoke renew-self revoke-self lookup-self renew-accessor revoke-accessor lookup-accessor revoke-orphan " +
     "tidy tidy-cancel destroy merge batch-delete generate admin-generate admin-destroy rotate rotate-delta introspect authorize userinfo " +
     "issue sign sign-verbatim sign-intermediate sign-self-issued cross-sign set-signed import revoke-with-key resign-crls sign-revocation-list replace " +
     "encrypt decrypt rewrap datakey random hash hmac verify export byok-export restore trim soft-delete soft-delete-restore import_version set-certificate " +
@@ -128,10 +225,7 @@ function nameOf(op: Documented, type: string, long: boolean): string {
     /\(\/:([\w-]+)\)/g,
     "/:$1",
   ).split("/").filter(Boolean);
-  if (type !== "auth" && type !== "kv" || type === "auth") {
-    parts = parts.slice(1);
-  }
-  if (type === "kv") parts = parts.slice(1);
+  parts = parts.slice(TYPES[type].prefix ?? 1);
   const words = parts.filter((part) => !part.startsWith(":"));
   const last = words.at(-1) ?? "";
   const by = long
@@ -152,7 +246,12 @@ function nameOf(op: Documented, type: string, long: boolean): string {
 
 const find = <T>(list: [RegExp, T][], id: string) =>
   list.find(([pattern]) => pattern.test(id))?.[1];
-const quote = (text: string) => JSON.stringify(text);
+/** A text as source, in pieces where one line would be too long to read. */
+const quote = (text: string) =>
+  (text.match(/.{1,400}(?=\s|$)|.+/gs) ?? [""]).map((one) =>
+    JSON.stringify(one)
+  )
+    .join(" +\n");
 
 function zod(param: Param, secret: boolean): string {
   const base: Record<string, string> = {
@@ -202,10 +301,17 @@ function make(
     : written;
   const args: string[] = [];
   const taken = new Set(["record", "wrapTtl"]);
-  const add = (key: string, schema: string) => {
+  const grouped: string[] = [];
+  const add = (key: string, schema: string, to = args) => {
     if (taken.has(key)) throw new Error(`${id} has two arguments ${key}`);
     taken.add(key);
-    args.push(`${/^[A-Za-z_]\w*$/.test(key) ? key : quote(key)}: ${schema},`);
+    const no = find(rules.NO_SECRET, key);
+    to.push(
+      (no
+        ? `// swamp-quality-ignore credentials-sensitive-field: ${no}\n`
+        : "") +
+        `${/^[A-Za-z_]\w*$/.test(key) ? key : quote(key)}: ${schema},`,
+    );
   };
   let mounted = "";
   const mountArg = (mount: string, what: string) => {
@@ -223,7 +329,7 @@ function make(
   if (rules.OPTIONAL.test(id) && (lists || doc.verb === "POST")) {
     path = path.replace(/\/:(\w+)$/, "(/:$1)");
   }
-  if (typeName === "auth" && !path.startsWith("/auth/token")) {
+  if (/^auth\/(?!token$)/.test(typeName)) {
     const method = path.split("/")[2];
     path = path.replace("/auth/" + method, "/auth/{mount}");
     mountArg(method, `the ${method} login method`);
@@ -317,6 +423,8 @@ function make(
           op.test(id) && arg.test(one.name)
         );
       if (secret) hidden.push(one.name);
+      const rare = find(rules.RARE, id)?.includes(one.name);
+      if (rare && secret) throw new Error(`${id}: ${one.name} is secret`);
       add(
         one.name,
         zod({
@@ -329,6 +437,7 @@ function make(
                 .replace(/\.?$/, ".") + fields(one.name)
               : one.description),
         }, secret && one.type !== "boolean"),
+        rare ? grouped : args,
       );
       return one.name;
     });
@@ -379,10 +488,19 @@ function make(
     hidden.push("access_token");
     add(
       "access_token",
-      'z.string().meta({ sensitive: true }).describe("The access token that writeOidcProviderToken gave. It goes in place of the token of the connection.")',
+      'z.string().meta({ sensitive: true }).describe("The access token that writeProviderToken gave. It goes in place of the token of the connection.")',
     );
   } else if (writes) {
     op.body = take(own([...doc.body, ...(find(rules.ADDED, id) ?? [])]));
+    if (grouped.length) {
+      op.grouped = "options";
+      add(
+        "options",
+        `z.object({\n${
+          grouped.join("\n")
+        }\n}).strict().optional().describe("Less common fields, which go in the body like the others.")`,
+      );
+    }
     add(
       "extra",
       'z.record(z.string(), z.unknown()).meta({ sensitive: true }).optional().describe("Further fields for the body, such as those of a plugin.")',
@@ -465,6 +583,8 @@ function make(
   };
 }
 
+const fileOf = (type: string) => type.replace(/[/-]/g, "_");
+
 const groups = Map.groupBy(catalogue, typeOf);
 const index: Record<string, string> = {};
 for (const [typeName, type] of Object.entries(TYPES)) {
@@ -494,12 +614,12 @@ for (const [typeName, type] of Object.entries(TYPES)) {
     index[doc.verb + " " + doc.path] = typeName + "." + names[at];
     return `${names[at]}: {\n description: ${quote(description)},\n kind: ${
       quote(kind)
-    } as const,\n arguments: z.object({ ${
+    } as const,\n arguments: z.object({\n${
       args.join("\n")
     } ...common }),\n execute: run(${JSON.stringify(op)}),\n },`;
   });
   await Deno.writeTextFile(
-    root + `extensions/behaviors/${typeName}.ts`,
+    root + `extensions/behaviors/${fileOf(typeName)}.ts`,
     `/**
  * \`@mimor/openbao/${typeName}\` works on ${type.summary}.
  *
@@ -522,6 +642,23 @@ export const behavior = {
 ${methods.join("\n")}
  },
 };
+`,
+  );
+  await Deno.writeTextFile(
+    root + `extensions/behaviors/${fileOf(typeName)}_test.ts`,
+    `/**
+ * Holds every method of \`@mimor/openbao/${typeName}\` against OpenBao's
+ * documentation.
+ *
+ * Made by tools/generate.ts. Do not edit.
+ *
+ * @module
+ */
+
+import { testMethods } from "./_lib/every_method.ts";
+import { behavior } from "./${fileOf(typeName)}.ts";
+
+testMethods("${typeName}", behavior);
 `,
   );
 }

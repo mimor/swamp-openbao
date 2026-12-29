@@ -1,151 +1,30 @@
 /**
- * Holds every method against OpenBao's documentation, as spec/catalogue.json
- * has it: each documented operation has one method, which sends what the
- * documentation says and keeps secrets out of URLs and errors.
+ * Holds the types together against OpenBao's documentation: nothing is missing,
+ * and what is secret, dangerous or wrongly documented is treated as such. The
+ * test beside each type runs its methods one by one.
  *
  * @module
  */
 
 import { assert, assertEquals, assertRejects } from "jsr:@std/assert@1.0.19";
 import { createModelTestContext } from "jsr:@swamp-club/swamp-testing@0.20261223.97";
-import { z } from "npm:zod@4.6.7";
-import type { Operation as Documented } from "../../tools/catalogue_types.ts";
-import { PATHS, VERBS } from "../../tools/rules.ts";
+import { ADDRESS, answer, fakeBao, SECRET_ID } from "./_lib/fake_bao.ts";
 import {
-  ADDRESS,
-  answer,
-  fakeBao,
-  refuse,
-  SECRET_ID,
-} from "./_lib/fake_bao.ts";
+  argumentsOf,
+  catalogue,
+  context,
+  index,
+  type Method,
+  withFetch,
+} from "./_lib/every_method.ts";
 import type { Context } from "./_lib/operation.ts";
-import { behavior as auth } from "./auth.ts";
-import { behavior as cubbyhole } from "./cubbyhole.ts";
-import { behavior as database } from "./database.ts";
-import { behavior as identity } from "./identity.ts";
-import { behavior as kubernetes } from "./kubernetes.ts";
-import { behavior as kv } from "./kv.ts";
-import { behavior as ldap } from "./ldap.ts";
-import { behavior as pki } from "./pki.ts";
-import { behavior as rabbitmq } from "./rabbitmq.ts";
-import { behavior as ssh } from "./ssh.ts";
-import { behavior as system } from "./system.ts";
-import { behavior as totp } from "./totp.ts";
-import { behavior as transit } from "./transit.ts";
 
-interface Method {
-  description: string;
-  kind: string;
-  arguments: z.ZodObject;
-  execute(args: Record<string, unknown>, context: Context): Promise<unknown>;
-}
-const types: Record<string, { methods: Record<string, Method> }> = {
-  auth,
-  cubbyhole,
-  database,
-  identity,
-  kubernetes,
-  kv,
-  ldap,
-  pki,
-  rabbitmq,
-  ssh,
-  system,
-  totp,
-  transit,
-} as never;
-
-const json = async (path: string) =>
-  JSON.parse(await Deno.readTextFile(new URL(path, import.meta.url)));
-const catalogue: Documented[] = await json("../../spec/catalogue.json");
-const index: Record<string, string> = await json("../../spec/methods.json");
-
-interface Schema {
-  type?: string;
-  enum?: unknown[];
-  anyOf?: Schema[];
-  items?: Schema;
-  sensitive?: boolean;
-}
-
-/** A value for an argument; that of a secret says so. */
-function sample(
-  name: string,
-  schema: Schema,
-  secret = schema.sensitive,
-): unknown {
-  if (schema.enum) return schema.enum[0];
-  if (schema.anyOf) return sample(name, schema.anyOf[0], secret);
-  switch (schema.type) {
-    case "integer":
-    case "number":
-      return 1;
-    case "boolean":
-      return true;
-    case "array":
-      return [sample(name, schema.items ?? {}, secret)];
-    case "object":
-      return { inner: sample(name, { type: "string" }, secret) };
-  }
-  return (secret ? "s3cret-" : "v-") + name;
-}
-
-const file = await Deno.makeTempFile();
-globalThis.addEventListener("unload", () => Deno.removeSync(file));
-
-function argumentsOf(method: Method, name: string) {
-  const { properties } = z.toJSONSchema(method.arguments, {
-    io: "input",
-    unrepresentable: "any",
-  }) as { properties: Record<string, Schema> };
-  const args: Record<string, unknown> = {};
-  for (const [key, schema] of Object.entries(properties)) {
-    if (["mount", "record", "wrapTtl", "confirm"].includes(key)) continue;
-    args[key] = key === "file" ? file : sample(key, schema);
-  }
-  if ("confirm" in properties) {
-    const target = /repeat (?:the name of the method, )?([\w-]+)\.$/.exec(
-      (properties.confirm as { description: string }).description,
-    )![1];
-    args.confirm = target === name
-      ? name
-      : target === "mount"
-      ? (properties.mount as { default?: string }).default
-      : args[target];
-  }
-  return { args: method.arguments.strict().parse(args), properties };
-}
-
-const context = () =>
-  createModelTestContext({
-    globalArgs: { address: ADDRESS, token: "s3cret-token" },
-  }).context as unknown as Context;
-
-async function withFetch(
-  fetcher: typeof fetch,
-  body: () => Promise<unknown>,
-): Promise<void> {
-  const real = globalThis.fetch;
-  globalThis.fetch = fetcher;
-  try {
-    await body();
-  } finally {
-    globalThis.fetch = real;
-  }
-}
-
-/** The path the documentation gives, as a pattern. */
-function pattern({ path }: Documented): RegExp {
-  const known = (PATHS[path] ?? path).slice(1);
-  return new RegExp(
-    "^" +
-      known.replace("(root|recovery)", "root")
-        .replace(/^:secret-mount-path/, "secret")
-        .replace(/[.]/g, "\\.")
-        .replace(/\(\/:[\w-]+\)/g, "(/[^/]+)?")
-        .replace(/:[\w-]+/g, "[^/]+") +
-      "$",
-  );
+const types: Record<string, { methods: Record<string, Method> }> = {};
+for (
+  const name of new Set(Object.values(index).map((one) => one.split(".")[0]))
+) {
+  const file = `./${name.replace(/[/-]/g, "_")}.ts`;
+  types[name] = (await import(new URL(file, import.meta.url).href)).behavior;
 }
 
 Deno.test("every documented operation has one method, and no method is made up", () => {
@@ -157,72 +36,6 @@ Deno.test("every documented operation has one method, and no method is made up",
   );
   assertEquals(Object.values(index).sort(), methods.sort());
 });
-
-for (const doc of catalogue) {
-  const id = `${doc.verb} ${doc.path}`;
-  const [type, name] = index[id].split(".");
-  Deno.test(`${index[id]} sends ${id}`, async () => {
-    const method = types[type].methods[name];
-    const { args, properties } = argumentsOf(method, name);
-    const { calls, fetcher } = fakeBao(() => answer({ ok: true }));
-    await withFetch(fetcher, () => method.execute(args, context()));
-    assertEquals(calls.length, 1);
-    const [{ verb, path, query, body, headers }] = calls;
-    const listed = ["LIST", "SCAN", "ACME"].includes(doc.verb);
-    assertEquals(verb, listed ? "GET" : VERBS[id] ?? doc.verb);
-    if (doc.verb === "LIST") assertEquals(query.get("list"), "true");
-    if (doc.verb === "SCAN") assertEquals(query.get("scan"), "true");
-    assert(pattern(doc).test(path), `${path} is not ${pattern(doc)}`);
-    // This one brings a token of its own, which OpenBao reads there only.
-    const own = id === "POST /identity/oidc/provider/:name/userinfo";
-    assertEquals(headers.get("X-Vault-Token"), own ? null : "s3cret-token");
-    if (own) {
-      assertEquals(headers.get("Authorization"), "Bearer s3cret-access_token");
-    }
-
-    // Every argument gets there, and a secret one not in the URL.
-    const url = path + "?" + query;
-    const sent = url + JSON.stringify(body) + headers.get("Authorization");
-    for (const [key, schema] of Object.entries(properties)) {
-      if (["seconds", "file", "confirm"].includes(key) || !(key in args)) {
-        continue;
-      }
-      const value = JSON.stringify(args[key]);
-      if (/"(v|s3cret)-/.test(value)) {
-        const text = (schema.sensitive ? "s3cret-" : "v-") + key;
-        assert(sent.includes(text), `${key} is not sent`);
-      }
-    }
-    // OIDC itself has the browser bring its code in the URL.
-    if (id !== "GET /auth/jwt/oidc/callback") {
-      assert(!url.includes("s3cret-"), `a secret is in ${url}`);
-    }
-
-    // An error that repeats everything must not reach the caller whole.
-    const echo = fakeBao(() =>
-      refuse(400, JSON.stringify(own ? [args] : [args, "s3cret-token"]))
-    );
-    await withFetch(echo.fetcher, async () => {
-      const error = await assertRejects(
-        () => method.execute(args, context()),
-        Error,
-        "OpenBao answers 400",
-      );
-      assert(!error.message.includes("s3cret-"), error.message);
-    });
-
-    if (args.confirm !== undefined) {
-      const none = fakeBao();
-      await withFetch(none.fetcher, () =>
-        assertRejects(
-          () => method.execute({ ...args, confirm: undefined }, context()),
-          Error,
-          "cannot be undone",
-        ));
-      assertEquals(none.calls.length, 0);
-    }
-  });
-}
 
 /** What OpenBao answers without a token, though its OpenAPI document is silent. */
 const SILENT = [
@@ -411,14 +224,14 @@ Deno.test("what the documentation names wrongly goes out as OpenBao has it", asy
     [true, true, true],
   );
   const { properties } = argumentsOf(
-    types.system.methods.writeAuthTune,
+    types["system/mounts"].methods.writeAuthTune,
     "writeAuthTune",
   );
   const { description } = properties.user_lockout_config as {
     description: string;
   };
   assert(description.includes("lockout_counter_reset_duration ("), description);
-  const role = argumentsOf(types.auth.methods.writeJwtRole, "writeJwtRole");
+  const role = argumentsOf(types["auth/jwt"].methods.writeRole, "writeRole");
   assert("oidc_scopes" in role.properties);
 });
 
@@ -456,7 +269,7 @@ Deno.test("a namespace's unlock key is secret", async () => {
   await withFetch(
     fetcher,
     () =>
-      types.system.methods.writeNamespaces.execute(
+      types["system/access"].methods.writeNamespaces.execute(
         { path: "api-lock/lock/team" },
         context as unknown as Context,
       ),
@@ -471,7 +284,7 @@ Deno.test("no address to log in at is a failure", async () => {
   await withFetch(fetcher, () =>
     assertRejects(
       () =>
-        types.auth.methods.writeJwtOidcAuthUrl.execute(
+        types["auth/jwt"].methods.writeOidcAuthUrl.execute(
           { mount: "jwt", redirect_uri: "http://localhost/x" },
           context(),
         ),
@@ -491,7 +304,7 @@ Deno.test("a certificate can be unwrapped, and nothing unknown is stored", async
     await withFetch(
       fetcher,
       () =>
-        types.system.methods.wrappingUnwrap.execute(
+        types["system/leases"].methods.wrappingUnwrap.execute(
           { token: "t" },
           made.context as unknown as Context,
         ),
@@ -514,7 +327,7 @@ Deno.test("recovery keys that a rotation gives at once are secret", async () => 
   await withFetch(
     fetcher,
     () =>
-      types.system.methods.writeRotateInit.execute(
+      types["system/keys"].methods.writeRotateInit.execute(
         { which: "recovery", secret_shares: 1, secret_threshold: 1 },
         context as unknown as Context,
       ),
@@ -526,4 +339,39 @@ Deno.test("recovery keys that a rotation gives at once are secret", async () => 
     );
   assert(holds(true).includes("made-up"), holds(true));
   assert(!/made-up|bWFkZS11cA/.test(holds(false)), holds(false));
+});
+
+Deno.test("what is in options goes out like any other field", async () => {
+  const method = types["pki/roles"].methods.writeRoles;
+  const { calls, fetcher } = fakeBao(() => answer({ ok: true }));
+  const given = { name: "web", ttl: "1h", options: { country: ["BE"] } };
+  await withFetch(
+    fetcher,
+    () => method.execute(method.arguments.parse(given), context()),
+  );
+  assertEquals(calls[0].body, { ttl: "1h", country: ["BE"] });
+  const wrong = { name: "web", options: { contry: ["BE"] } };
+  assert(!method.arguments.safeParse(wrong).success);
+});
+
+Deno.test("a method that a description points to is in the same type", () => {
+  for (const [type, { methods }] of Object.entries(types)) {
+    for (const [name, { description }] of Object.entries(methods)) {
+      for (
+        const [, other] of description.matchAll(
+          /\b(?:See|use) ([a-z]+[A-Z]\w*)/g,
+        )
+      ) assert(other in methods, `${type}.${name} points to ${other}`);
+    }
+  }
+});
+
+Deno.test("the registry can list every type", () => {
+  for (const [type, { methods }] of Object.entries(types)) {
+    assert(Object.keys(methods).length <= 50, type);
+    for (const [name, method] of Object.entries(methods)) {
+      const count = Object.keys(method.arguments.shape).length;
+      assert(count <= 30, `${type}.${name} has ${count} arguments`);
+    }
+  }
 });

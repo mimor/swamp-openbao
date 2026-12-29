@@ -18,7 +18,7 @@ import {
 /** Behavior definition of `@mimor/openbao/transit`. */
 export const behavior = {
   type: "@mimor/openbao/transit",
-  version: "2026.12.28.8",
+  version: "2026.12.29.1",
   globalArguments: ConnectionArgs,
   resources,
   files,
@@ -501,7 +501,8 @@ export const behavior = {
         ),
         batch_input: z.array(z.unknown()).meta({ sensitive: true }).optional()
           .describe(
-            "Specifies a list of items to be encrypted in a single batch. When this parameter is set, if the parameters 'plaintext' and 'context' are also set, they will be ignored. Any batch output will preserve the order of the batch input. The format for the input is:. An item may also hold reference (A user-supplied string that will be present in the reference field on the corresponding batch_results item in the response, to assist in understanding which result corresponds to a particular input. Only valid on batch requests when using ‘batch_input’ below).",
+            "Specifies a list of items to be encrypted in a single batch. When this parameter is set, if the parameters 'plaintext' and 'context' are also set, they will be ignored. Any batch output will preserve the order of the batch input. The format for the input is:. An item may also hold reference (A user-supplied string that will be present in the reference field on the corresponding batch_results item" +
+              " in the response, to assist in understanding which result corresponds to a particular input. Only valid on batch requests when using ‘batch_input’ below).",
           ),
         context: z.string().optional().describe(
           "Specifies the base64 encoded context for key derivation. This is required if key derivation is enabled for this key.",
@@ -560,7 +561,8 @@ export const behavior = {
         ),
         batch_input: z.array(z.unknown()).meta({ sensitive: true }).optional()
           .describe(
-            "Specifies a list of items to be decrypted in a single batch. When this parameter is set, if the parameters 'ciphertext' and 'context' are also set, they will be ignored. Any batch output will preserve the order of the batch input. Format for the input goes like this:. An item may also hold reference (A user-supplied string that will be present in the reference field on the corresponding batch_results item in the response, to assist in understanding which result corresponds to a particular input. Only valid on batch requests when using ‘batch_input’ below).",
+            "Specifies a list of items to be decrypted in a single batch. When this parameter is set, if the parameters 'ciphertext' and 'context' are also set, they will be ignored. Any batch output will preserve the order of the batch input. Format for the input goes like this:. An item may also hold reference (A user-supplied string that will be present in the reference field on the corresponding" +
+              " batch_results item in the response, to assist in understanding which result corresponds to a particular input. Only valid on batch requests when using ‘batch_input’ below).",
           ),
         ciphertext: z.string().optional().describe(
           "Documented as required. Specifies the ciphertext to decrypt.",
@@ -605,7 +607,8 @@ export const behavior = {
         ),
         batch_input: z.array(z.unknown()).meta({ sensitive: true }).optional()
           .describe(
-            "Specifies a list of items to be re-encrypted in a single batch. When this parameter is set, if the parameters 'ciphertext' and 'context' are also set, they will be ignored. Any batch output will preserve the order of the batch input. Format for the input goes like this:. An item may also hold reference (A user-supplied string that will be present in the reference field on the corresponding batch_results item in the response, to assist in understanding which result corresponds to a particular input. Only valid on batch requests when using ‘batch_input’ below).",
+            "Specifies a list of items to be re-encrypted in a single batch. When this parameter is set, if the parameters 'ciphertext' and 'context' are also set, they will be ignored. Any batch output will preserve the order of the batch input. Format for the input goes like this:. An item may also hold reference (A user-supplied string that will be present in the reference field on the corresponding" +
+              " batch_results item in the response, to assist in understanding which result corresponds to a particular input. Only valid on batch requests when using ‘batch_input’ below).",
           ),
         ciphertext: z.string().optional().describe(
           "Documented as required. Specifies the ciphertext to re-encrypt.",
@@ -749,7 +752,8 @@ export const behavior = {
         ),
         batch_input: z.array(z.unknown()).meta({ sensitive: true }).optional()
           .describe(
-            "Specifies a list of items for processing. When this parameter is set, if the parameter 'input' is also set, it will be ignored. Responses are returned in the 'batch_results' array component of the 'data' element of the response. Any batch output will preserve the order of the batch input. An item may also hold reference (A user-supplied string that will be present in the reference field on the corresponding batch_results item in the response, to assist in understanding which result corresponds to a particular input. Only valid on batch requests when using ‘batch_input’ below).",
+            "Specifies a list of items for processing. When this parameter is set, if the parameter 'input' is also set, it will be ignored. Responses are returned in the 'batch_results' array component of the 'data' element of the response. Any batch output will preserve the order of the batch input. An item may also hold reference (A user-supplied string that will be present in the reference field on the" +
+              " corresponding batch_results item in the response, to assist in understanding which result corresponds to a particular input. Only valid on batch requests when using ‘batch_input’ below).",
           ),
         input: z.string().meta({ sensitive: true }).optional().describe(
           "Specifies the base64 encoded input data. One of input or batch_input must be supplied.",
@@ -790,7 +794,8 @@ export const behavior = {
         ),
         batch_input: z.array(z.unknown()).meta({ sensitive: true }).optional()
           .describe(
-            "Specifies a list of items for processing. When this parameter is set, any supplied 'input' or 'context' parameters will be ignored. Responses are returned in the 'batch_results' array component of the 'data' element of the response. Any batch output will preserve the order of the batch input. An item may also hold reference (A user-supplied string that will be present in the reference field on the corresponding batch_results item in the response, to assist in understanding which result corresponds to a particular input. Only valid on batch requests when using ‘batch_input’ below).",
+            "Specifies a list of items for processing. When this parameter is set, any supplied 'input' or 'context' parameters will be ignored. Responses are returned in the 'batch_results' array component of the 'data' element of the response. Any batch output will preserve the order of the batch input. An item may also hold reference (A user-supplied string that will be present in the reference field on the" +
+              " corresponding batch_results item in the response, to assist in understanding which result corresponds to a particular input. Only valid on batch requests when using ‘batch_input’ below).",
           ),
         context: z.string().optional().describe(
           "Base64 encoded context for key derivation. Required if key derivation is enabled; currently only available with ed25519 keys.",
@@ -857,7 +862,8 @@ export const behavior = {
         ),
         batch_input: z.array(z.unknown()).meta({ sensitive: true }).optional()
           .describe(
-            "Specifies a list of items for processing. When this parameter is set, any supplied 'input', 'hmac' or 'signature' parameters will be ignored. 'batch_input' items should contain an 'input' parameter and either an 'hmac' or 'signature' parameter. An item may also hold reference (A user-supplied string that will be present in the reference field on the corresponding batch_results item in the response, to assist in understanding which result corresponds to a particular input. Only valid on batch requests when using ‘batch_input’ below).",
+            "Specifies a list of items for processing. When this parameter is set, any supplied 'input', 'hmac' or 'signature' parameters will be ignored. 'batch_input' items should contain an 'input' parameter and either an 'hmac' or 'signature' parameter. An item may also hold reference (A user-supplied string that will be present in the reference field on the corresponding batch_results item in the" +
+              " response, to assist in understanding which result corresponds to a particular input. Only valid on batch requests when using ‘batch_input’ below).",
           ),
         context: z.string().optional().describe(
           "Base64 encoded context for key derivation. Required if key derivation is enabled; currently only available with ed25519 keys.",

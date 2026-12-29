@@ -18,7 +18,7 @@ import {
 /** Behavior definition of `@mimor/openbao/ssh`. */
 export const behavior = {
   type: "@mimor/openbao/ssh",
-  version: "2026.12.28.8",
+  version: "2026.12.29.1",
   globalArguments: ConnectionArgs,
   resources,
   files,
@@ -81,17 +81,8 @@ export const behavior = {
         name: z.string().describe(
           "Specifies the name of the role to create. This is part of the request URL.",
         ),
-        algorithm_signer: z.string().optional().describe(
-          "Algorithm to sign keys with. Valid values are ssh-rsa, rsa-sha2-256, rsa-sha2-512, or default. This value may also be left blank to use the signer's default algorithm, and must be left blank or have value default for CA key types other than RSA.",
-        ),
         allow_bare_domains: z.boolean().optional().describe(
           'Specifies if host certificates that are requested are allowed to use the base domains listed in allowed_domains, e.g. "example.com". This is a separate option as in some cases this can be considered a security threat.',
-        ),
-        allow_commas_in_identity_templates: z.boolean().optional().describe(
-          "If set and templating is enabled, the values substituted in for allowed_users and allowed_domains template expressions might contain a comma (','). As these values are comma separated lists, this can enable injection attacks. Only use this, if the data used by the templates is trusted.",
-        ),
-        allow_empty_principals: z.boolean().optional().describe(
-          "If true, host and user certificates can be issued without any valid principals. For host certificates, this means that any domain a host claims to be will be trusted by the connecting client.",
         ),
         allow_host_certificates: z.boolean().optional().describe(
           "Specifies if certificates are allowed to be signed for use as a 'host'.",
@@ -104,9 +95,6 @@ export const behavior = {
         ),
         allow_user_key_ids: z.boolean().optional().describe(
           'Specifies if users can override the key ID for a signed certificate with the "key_id" field. When false, the key ID will always be the token display name. The key ID is logged by the SSH server and can be useful for auditing.',
-        ),
-        allow_wildcards_in_identity_templates: z.boolean().optional().describe(
-          "If true and templating is enabled, the values substituted in for allowed_users and allowed_domains template expressions might contain a wildcard ('*'). As these values are comma separated lists, this can enable injection attacks. Only use this, if the data used by the templates is trusted.",
         ),
         allowed_critical_options: z.string().optional().describe(
           "Specifies a comma-separated list of critical options that certificates can have when signed. To allow any critical options, set this to an empty string. Will default to allowing any critical options.",
@@ -141,14 +129,8 @@ export const behavior = {
           .describe(
             "Specifies a map of extensions certificates should have if none are provided when signing. This field takes in key value pairs in JSON format. Note that these are not restricted by allowed_extensions. Defaults to none.",
           ),
-        default_extensions_template: z.boolean().optional().describe(
-          "If set, default_extensions can be specified using identity template policies. Non-templated extensions are also permitted.",
-        ),
         default_user: z.string().optional().describe(
           "Specifies the default username for which a credential will be generated. When the endpoint creds/ is used without a username, this value will be used as default username. Its recommended to create individual roles for each username to ensure absolute isolation between usernames.",
-        ),
-        default_user_template: z.boolean().optional().describe(
-          "If set, default_users can be specified using identity template values. A non-templated user is also permitted.",
         ),
         exclude_cidr_list: z.string().optional().describe(
           "Specifies a comma-separated list of CIDR blocks. IP addresses belonging to these blocks are not accepted by the role. This is particularly useful when big CIDR blocks are being used by the role and certain parts need to be kept out. Note: [Not applicable for CA type]",
@@ -174,6 +156,29 @@ export const behavior = {
         ),
         ttl: z.union([z.string(), z.number()]).optional().describe(
           "Specifies the Time To Live value provided as a duration string. If not set, uses the system default value or the value of max_ttl, whichever is shorter.",
+        ),
+        options: z.object({
+          algorithm_signer: z.string().optional().describe(
+            "Algorithm to sign keys with. Valid values are ssh-rsa, rsa-sha2-256, rsa-sha2-512, or default. This value may also be left blank to use the signer's default algorithm, and must be left blank or have value default for CA key types other than RSA.",
+          ),
+          allow_commas_in_identity_templates: z.boolean().optional().describe(
+            "If set and templating is enabled, the values substituted in for allowed_users and allowed_domains template expressions might contain a comma (','). As these values are comma separated lists, this can enable injection attacks. Only use this, if the data used by the templates is trusted.",
+          ),
+          allow_empty_principals: z.boolean().optional().describe(
+            "If true, host and user certificates can be issued without any valid principals. For host certificates, this means that any domain a host claims to be will be trusted by the connecting client.",
+          ),
+          allow_wildcards_in_identity_templates: z.boolean().optional()
+            .describe(
+              "If true and templating is enabled, the values substituted in for allowed_users and allowed_domains template expressions might contain a wildcard ('*'). As these values are comma separated lists, this can enable injection attacks. Only use this, if the data used by the templates is trusted.",
+            ),
+          default_extensions_template: z.boolean().optional().describe(
+            "If set, default_extensions can be specified using identity template policies. Non-templated extensions are also permitted.",
+          ),
+          default_user_template: z.boolean().optional().describe(
+            "If set, default_users can be specified using identity template values. A non-templated user is also permitted.",
+          ),
+        }).strict().optional().describe(
+          "Less common fields, which go in the body like the others.",
         ),
         extra: z.record(z.string(), z.unknown()).meta({ sensitive: true })
           .optional().describe(
@@ -218,6 +223,7 @@ export const behavior = {
           "port",
           "ttl",
         ],
+        "grouped": "options",
         "open": [],
       }),
     },

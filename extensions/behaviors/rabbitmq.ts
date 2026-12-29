@@ -18,7 +18,7 @@ import {
 /** Behavior definition of `@mimor/openbao/rabbitmq`. */
 export const behavior = {
   type: "@mimor/openbao/rabbitmq",
-  version: "2026.12.28.8",
+  version: "2026.12.29.1",
   globalArguments: ConnectionArgs,
   resources,
   files,
@@ -37,6 +37,7 @@ export const behavior = {
         password: z.string().meta({ sensitive: true }).optional().describe(
           "Documented as required. Specifies the RabbitMQ management administrator password.",
         ),
+        // swamp-quality-ignore credentials-sensitive-field: the name of a policy
         password_policy: z.string().optional().describe(
           "Specifies a password policy to use when creating dynamic credentials. Defaults to generating an alphanumeric password if not set.",
         ),

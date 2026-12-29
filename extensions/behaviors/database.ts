@@ -18,7 +18,7 @@ import {
 /** Behavior definition of `@mimor/openbao/database`. */
 export const behavior = {
   type: "@mimor/openbao/database",
-  version: "2026.12.28.8",
+  version: "2026.12.29.1",
   globalArguments: ConnectionArgs,
   resources,
   files,
@@ -34,6 +34,7 @@ export const behavior = {
         allowed_roles: z.array(z.string()).optional().describe(
           'Comma separated string or array of the role names allowed to get creds from this database connection. If empty no roles are allowed. If "*" all roles are allowed.',
         ),
+        // swamp-quality-ignore credentials-sensitive-field: the name of a policy
         password_policy: z.string().optional().describe(
           "Password policy to use when generating passwords.",
         ),
@@ -67,9 +68,6 @@ export const behavior = {
         insecure_tls: z.boolean().optional().describe(
           "Specifies whether to skip verification of the server certificate when using TLS.",
         ),
-        tls_server_name: z.string().optional().describe(
-          "Specifies the name to use as the SNI host when connecting to the Cassandra server via TLS.",
-        ),
         pem_bundle: z.string().meta({ sensitive: true }).optional().describe(
           "Specifies concatenated PEM blocks containing a certificate and private key; a certificate, private key, and issuing CA certificate; or just a CA certificate. Only one of pem_bundle or pem_json can be specified.",
         ),
@@ -79,20 +77,8 @@ export const behavior = {
         skip_verification: z.boolean().optional().describe(
           "Skip permissions checks when a connection to Cassandra is first created. These checks ensure that OpenBao is able to create roles, but can be resource intensive in clusters with many roles.",
         ),
-        protocol_version: z.number().int().optional().describe(
-          "Specifies the CQL protocol version to use.",
-        ),
         connect_timeout: z.union([z.string(), z.number()]).optional().describe(
           "Specifies the timeout to use, both for connections and in general.",
-        ),
-        local_datacenter: z.string().optional().describe(
-          "If set, enables host selection policy which will prioritize and use hosts which are in the local datacenter before hosts in all other datacenters (for example dc-01).",
-        ),
-        socket_keep_alive: z.string().optional().describe(
-          "the keep-alive period for an active network connection. If zero, keep-alives are not enabled.",
-        ),
-        consistency: z.string().optional().describe(
-          "Specifies the consistency option to use. See the gocql definition for valid options.",
         ),
         username_template: z.string().optional().describe(
           "Template describing how dynamic usernames are generated. <details> <summary><b>Default Username Template</b></summary> <details> <summary><b>Example Usernames:</b></summary> | Example | | | ------------- | ---------------------------------------------------- | | DisplayName | token | | RoleName | ...",
@@ -101,20 +87,11 @@ export const behavior = {
           .describe(
             "Specifies the connection string used to connect to the database. Some plugins use url rather than connection_url. This allows for simple templating of the username and password of the root user.",
           ),
-        disable_escaping: z.boolean().optional().describe(
-          "Determines whether special characters in the username and password fields will be escaped. Useful for alternate connection string formats like ADO. More information regarding this parameter can be found on the databases secrets engine docs. Defaults to false.",
-        ),
         host: z.string().optional().describe(
           "Specifies a Influxdb host to connect to.",
         ),
         max_open_connections: z.number().int().optional().describe(
           "Specifies the maximum number of open connections to the database.",
-        ),
-        max_idle_connections: z.number().int().optional().describe(
-          "Specifies the maximum number of idle connections to the database. A zero uses the value of max_open_connections and a negative value disables idle connections. If larger than max_open_connections it will be reduced to be equal.",
-        ),
-        max_connection_lifetime: z.string().optional().describe(
-          "Specifies the maximum amount of time a connection may be reused. If &le; 0s connections are reused forever.",
         ),
         tls_certificate_key: z.string().meta({ sensitive: true }).optional()
           .describe(
@@ -126,8 +103,37 @@ export const behavior = {
         tls_skip_verify: z.boolean().optional().describe(
           "When set to true, disables the server certificate verification. Setting this to true is not recommended for production.",
         ),
+        // swamp-quality-ignore credentials-sensitive-field: how the password is sent
         password_authentication: z.string().optional().describe(
           'When set to "scram-sha-256", passwords will be hashed by OpenBao and stored as-is by PostgreSQL. Using "scram-sha-256" requires a minimum version of PostgreSQL 10. Available options are "scram-sha-256" and "password". The default is "password".',
+        ),
+        options: z.object({
+          tls_server_name: z.string().optional().describe(
+            "Specifies the name to use as the SNI host when connecting to the Cassandra server via TLS.",
+          ),
+          protocol_version: z.number().int().optional().describe(
+            "Specifies the CQL protocol version to use.",
+          ),
+          local_datacenter: z.string().optional().describe(
+            "If set, enables host selection policy which will prioritize and use hosts which are in the local datacenter before hosts in all other datacenters (for example dc-01).",
+          ),
+          socket_keep_alive: z.string().optional().describe(
+            "the keep-alive period for an active network connection. If zero, keep-alives are not enabled.",
+          ),
+          consistency: z.string().optional().describe(
+            "Specifies the consistency option to use. See the gocql definition for valid options.",
+          ),
+          disable_escaping: z.boolean().optional().describe(
+            "Determines whether special characters in the username and password fields will be escaped. Useful for alternate connection string formats like ADO. More information regarding this parameter can be found on the databases secrets engine docs. Defaults to false.",
+          ),
+          max_idle_connections: z.number().int().optional().describe(
+            "Specifies the maximum number of idle connections to the database. A zero uses the value of max_open_connections and a negative value disables idle connections. If larger than max_open_connections it will be reduced to be equal.",
+          ),
+          max_connection_lifetime: z.string().optional().describe(
+            "Specifies the maximum amount of time a connection may be reused. If &le; 0s connections are reused forever.",
+          ),
+        }).strict().optional().describe(
+          "Less common fields, which go in the body like the others.",
         ),
         extra: z.record(z.string(), z.unknown()).meta({ sensitive: true })
           .optional().describe(
@@ -174,6 +180,7 @@ export const behavior = {
           "tls_skip_verify",
           "password_authentication",
         ],
+        "grouped": "options",
         "open": [],
         "hidden": [
           "password",
@@ -550,7 +557,8 @@ export const behavior = {
       }),
     },
     deleteStaticRoles: {
-      description: "Delete static role: DELETE /database/static-roles/:name.",
+      description:
+        "Delete static role: DELETE /database/static-roles/:name. Only OpenBao knows the password of its account, and this deletes it: read it first if you still need it.",
       kind: "action" as const,
       arguments: z.object({
         mount: z.string().default("database").describe(

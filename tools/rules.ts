@@ -230,11 +230,11 @@ const REPLACES =
 export const NOTES: [RegExp, string][] = [
   [
     /^POST \/auth\/approle\/role\/:role_name\/bind-secret-id$/,
-    " Documented, but OpenBao 2.7.4 refuses it: use writeApproleRole.",
+    " Documented, but OpenBao 2.7.4 refuses it: use writeRole.",
   ],
   [/^POST \/pki\/issuer\/:issuer_ref$/, REPLACES + " See patchIssuer."],
   [/^POST \/pki\/roles\/:name$/, REPLACES + " See patchRoles."],
-  [/^POST \/auth\/jwt\/cel\/roles\/:name$/, REPLACES + " See patchJwtCelRole."],
+  [/^POST \/auth\/jwt\/cel\/roles\/:name$/, REPLACES + " See patchCelRole."],
   [/^POST \/sys\/policies\/acl\/:name$/, REPLACES + " See patchPoliciesAcl."],
   [/^POST \/sys\/namespaces\/:path$/, REPLACES + " See patchNamespaces."],
   [
@@ -244,15 +244,23 @@ export const NOTES: [RegExp, string][] = [
   ],
   [
     /^(POST|PUT) \/sys\/external-keys\/configs\/:\w+$/,
-    REPLACES + " See patchExternalKeysConfigs.",
+    REPLACES + " See patchConfigs.",
   ],
   [
     /^(POST|PUT) \/sys\/external-keys\/configs\/:\w+\/keys\/:key_name$/,
-    REPLACES + " See patchExternalKeysConfigsKeys.",
+    REPLACES + " See patchConfigsKeys.",
   ],
   [
     /^POST \/auth\/jwt\/role\/:name$/,
     " On a role that exists, role_type, bound_claims_type, callback_mode and oidc_disable_confirmation go back to their default when they are left out.",
+  ],
+  [
+    /^POST \/auth\/kubernetes\/role\/:name$/,
+    " On a role that exists, bound_service_account_namespace_selector is emptied when it is left out.",
+  ],
+  [
+    /^DELETE \/(ldap\/static-role\/:role_name|database\/static-roles\/:name)$/,
+    " Only OpenBao knows the password of its account, and this deletes it: read it first if you still need it.",
   ],
   [
     /^(POST|DELETE) \/transit\/keys\/:name\/soft-delete(-restore)?$/,
@@ -522,3 +530,49 @@ export const SECRET_HERE: [RegExp, RegExp][] = [
   // An otpauth:// address, with the key in it.
   [/^POST \/totp\/keys\//, /^url$/],
 ];
+
+/** Names that look like those of a secret, and what they hold. */
+export const NO_SECRET: [RegExp, string][] = [
+  [/^password_policy$/, "the name of a policy"],
+  [/^password_authentication$/, "how the password is sent"],
+  [/^private_key_format$/, "the format of a key"],
+  [/^root_token_pgp_key$/, "a public key"],
+];
+
+const SUBJECT =
+  "country locality organization ou postal_code province street_address";
+const TOKEN =
+  "token_bound_cidrs token_explicit_max_ttl token_no_default_policy token_num_uses token_period token_strictly_bind_ip token_type";
+
+/**
+ * Fields that go in the argument options, for the registry lists a type only
+ * when none of its methods has more than thirty arguments.
+ */
+export const RARE: [RegExp, string[]][] = ([
+  [
+    /^POST \/auth\/(cert\/certs\/:name|jwt\/role\/:name|kerberos\/config\/ldap)$/,
+    TOKEN,
+  ],
+  [
+    /^POST \/auth\/ldap\/config$/,
+    TOKEN +
+    " connection_timeout request_timeout max_page_size dereference_aliases username_as_alias",
+  ],
+  [
+    /^POST \/pki\/(root\/(sign-intermediate|generate\/:type|rotate\/:type)|issuer\/:issuer_ref\/sign-intermediate|issuers\/generate\/.*|intermediate\/(generate\/:type|cross-sign))$/,
+    SUBJECT + " serial_number exclude_cn_from_sans",
+  ],
+  [
+    /^(POST|PATCH) \/pki\/roles\/:name$/,
+    SUBJECT +
+    " allow_globs_in_identity_templates allow_wildcard_certificates allowed_domains_template allowed_ip_sans_cidr allowed_other_sans allowed_serial_numbers allowed_uri_sans_template allowed_user_ids basic_constraints_valid_for_non_ca cn_validations code_signing_flag email_protection_flag enforce_hostnames ext_key_usage_oids not_after_bound not_before_bound not_before_duration policy_identifiers signature_bits use_pss",
+  ],
+  [
+    /^POST \/ssh\/roles\/:name$/,
+    "algorithm_signer allow_commas_in_identity_templates allow_wildcards_in_identity_templates allow_empty_principals default_extensions_template default_user_template",
+  ],
+  [
+    /^POST \/database\/config\/:name$/,
+    "consistency disable_escaping local_datacenter max_connection_lifetime max_idle_connections protocol_version socket_keep_alive tls_server_name",
+  ],
+] as [RegExp, string][]).map(([id, names]) => [id, names.split(" ")]);

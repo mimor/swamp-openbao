@@ -18,7 +18,7 @@ import {
 /** Behavior definition of `@mimor/openbao/cubbyhole`. */
 export const behavior = {
   type: "@mimor/openbao/cubbyhole",
-  version: "2026.12.28.8",
+  version: "2026.12.29.1",
   globalArguments: ConnectionArgs,
   resources,
   files,

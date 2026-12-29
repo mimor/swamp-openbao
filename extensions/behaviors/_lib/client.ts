@@ -418,7 +418,16 @@ export class Bao {
       if (this.current && this.current.until > this.now()) {
         return this.current.value;
       }
-      this.pending ??= this.login(login, signal).finally(() => {
+      if (this.pending) {
+        try {
+          return await this.pending;
+        } catch (error) {
+          // It may have run out of the time of whoever started it.
+          if (!(error instanceof DOMException) || signal?.aborted) throw error;
+          return await this.token(signal);
+        }
+      }
+      this.pending = this.login(login, signal).finally(() => {
         this.pending = undefined;
       });
       return await this.pending;

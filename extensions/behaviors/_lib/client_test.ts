@@ -51,6 +51,29 @@ Deno.test("requests that start together share one login", async () => {
   await (await other.send(get)).body?.cancel();
 });
 
+Deno.test("who waits for a login does not run out of another's time", async () => {
+  const inner = fakeBao();
+  let logins = 0;
+  const bao = new Bao(approle(), (url, init) => {
+    // The first login hangs until its caller gives up.
+    if (!/login/.test(String(url)) || ++logins > 1) {
+      return inner.fetcher(url, init);
+    }
+    return new Promise((_, reject) => {
+      const { signal } = init as RequestInit;
+      if (signal!.aborted) return reject(signal!.reason);
+      signal!.addEventListener("abort", () => reject(signal!.reason));
+    });
+  });
+  const first = new AbortController();
+  const gone = assertRejects(() => bao.send({ ...get, signal: first.signal }));
+  const waits = bao.send({ ...get, signal: new AbortController().signal });
+  first.abort();
+  await gone;
+  await (await waits).body?.cancel();
+  assertEquals(logins, 2);
+});
+
 Deno.test("a login is renewed once on a 403, a given token never", async () => {
   const denies = () =>
     fakeBao(({ path }) =>
